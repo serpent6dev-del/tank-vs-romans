@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tank vs Romans</title>
+<meta name="claude:search" content="A 3D phone and browser game in English and Estonian. A Leopard 2A6 tank and its crew of four travel in time from a night exercise on Saaremaa to ten ancient battles that Rome won, from Zama to Vesuvius, and fight for the weaker side. Illustrated story: Iron from the Sky, the Kaali meteorite, ten eagles. Seats: commander, driver, loader, gunner; the tank can drive over the legions.">
+<meta name="description" content="A Leopard 2A6 travels in time to ten battles that Rome won and fights for the weaker side. Free 3D game with a story, for phones and computers, in English and Estonian.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#1c1310">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta property="og:title" content="Tank vs Romans">
+<meta property="og:description" content="One Leopard 2A6, ten battles that Rome won. Take the eagles and change history.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://serpent6dev-del.github.io/tank-vs-romans/art/share.jpg">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="art/icon-192.png">
+<link rel="apple-touch-icon" href="art/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="game.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="eg" viewBox="0 0 64 40"><path d="M32 5c2.900 0 4.700 1.500 5 3.600 2.600.2 4.300 1.600 3.700 4.200-1-1.300-2.400-1.700-4.300-1.500l1 4C44 14 52 9 62 1L60.8 7.5 58 7.6 59 11 56.6 14.2 53.8 13.8 54.2 17.4 50.8 20.2 48 19.4 48 22.8 44 25 41 24 40.4 27 36.8 28 35.6 31 39.5 38 35 36.6 32 39.5 29 36.6 24.5 38 28.4 31 27.2 28 23.6 27 23 24 20 25 16 22.8 16 19.4 13.2 20.2 9.8 17.4 10.2 13.8 7.4 14.2 5 11 6 7.6 3.2 7.5 2 1C12 9 20 14 26.6 15.3L27.400 9.500C27.800 6.600 29.400 5 32 5Z"/></symbol></svg>
+<canvas id="c" aria-label="Tank vs Romans"></canvas>
+<div id="grain"></div>
+<canvas id="lens" width="1280" height="720" aria-hidden="true"></canvas>
+
+<div id="hud" hidden>
+  <div id="sight"><svg viewBox="-100 -100 200 200" aria-hidden="true"><path d="M-26 0H-6M6 0H26M0 6V16M0-6V-16" /><circle r="1.200" /></svg></div>
+  <p id="range"><b id="rM"></b><span id="rN"></span></p>
+  <div id="top">
+    <div id="names"><strong id="bname"></strong>
+      <div class="bar rome"><span id="lRome"></span><i><em id="bRome"></em></i></div>
+      <div class="bar ally"><span id="lAlly"></span><i><em id="bAlly"></em></i></div>
+      <div class="bar tank"><span id="lTank"></span><i><em id="bTank"></em></i></div>
+    </div>
+    <dl id="count">
+      <div><dt id="lDown"></dt><dd id="nDown"></dd></div>
+      <div><dt id="lShells"></dt><dd id="nShells"></dd></div>
+      <div><dt id="lMg"></dt><dd id="nMg"></dd></div>
+    </dl>
+  </div>
+  <div id="msgs"><p id="msg" role="status"></p><p id="coach"></p></div>
+  <div id="pop"></div>
+  <canvas id="map" width="300" height="300" aria-hidden="true"></canvas>
+  <div id="stick"><i></i></div>
+  <div id="acts">
+    <button id="tSmoke" data-k="F"></button><button id="tRally" data-k="R"></button>
+    <button id="tNear" data-k="C"></button><button id="tZoom" data-k="V"></button><button id="tMg" data-k="Space"></button><button id="tFire"></button>
+  </div>
+  <div id="loader">
+    <button id="lHe" class="round" data-k="Q"></button><button id="lCan" class="round" data-k="E"></button>
+    <button id="lRam" class="big" data-k="Space"></button><button id="lGo" class="big" data-k="4"></button>
+    <button id="lBelt" data-k="R"></button>
+  </div>
+  <nav id="crew"></nav>
+  <button id="pauseB" aria-label="Pause"><i></i><i></i></button>
+</div>
+<div id="wipe"></div>
+<div id="years" hidden></div>
+
+<main id="title" class="scr" hidden>
+  <header><h1>Tank<br>vs Romans</h1><p id="tSub"></p></header>
+  <div id="tGo"><p class="eagles" id="tEagles"></p><button id="start" class="red"></button><button id="toList" class="sand"></button>
+    <div class="links"><button id="langB"></button><button id="muteB"></button><button id="toHow"></button><button id="fullB"></button></div></div>
+</main>
+
+<section id="list" class="scr page" hidden>
+  <header><button class="back" data-to="title"></button><h2 id="liT"></h2><p class="eagles" id="liE"></p></header>
+  <button id="proB" class="strip"></button>
+  <div id="picks"></div>
+</section>
+
+<section id="brief" class="scr page" hidden>
+  <div id="bArt"><img id="bImg" alt=""><button class="back" data-to="list"></button></div>
+  <div id="bTxt"><p id="bYear"></p><h2 id="bTitle"></h2><p id="bLead"></p><p id="bTask"></p><h3 id="bHisT"></h3><p id="bStory"></p>
+    <button id="bTell" class="text"></button><label id="assistL"><input type="checkbox" id="assist"><span></span></label></div>
+  <div id="bGo"><button id="fight" class="red"></button></div>
+</section>
+
+<section id="how" class="scr page" hidden>
+  <header><button class="back" data-to="title"></button><h2 id="hoT"></h2></header>
+  <p id="lead"></p><div id="hoL"></div><p id="keys"></p><p id="cred"></p>
+</section>
+
+<section id="story" class="scr" hidden>
+  <div id="sArt"><img id="sImg" alt=""><img id="sImg2" alt=""></div>
+  <div id="sBox"><div id="sFace"></div><div id="sTxt"><b id="sWho"></b><i id="sRole"></i><p id="sSay" aria-live="polite"></p></div><button id="sNext"></button></div>
+  <button id="sSkip"></button>
+</section>
+
+<section id="end" hidden><div><svg id="eEagle"><use href="#eg"/></svg><h2 id="eTitle"></h2><p id="eWhy"></p><dl id="eStats"></dl><div class="row"><button id="eNext" class="red"></button><button id="eAgain"></button><button id="eMenu"></button></div></div></section>
+<p id="boot">Tank vs Romans …</p>
+
+<script src="lib/three.min.js"></script>
+<script src="js/battles.js"></script>
+<script src="js/sim.js"></script>
+<script src="js/text.js"></script>
+<script src="js/story.js"></script>
+<script src="js/faces.js"></script>
+<script src="js/models.js"></script>
+<script src="js/world.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

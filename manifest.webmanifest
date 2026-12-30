@@ -1,0 +1,17 @@
+{
+  "name": "Tank vs Romans",
+  "short_name": "Tank vs Romans",
+  "description": "A Leopard 2A6 travels in time to ten battles that Rome won.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "background_color": "#1c1310",
+  "theme_color": "#1c1310",
+  "categories": ["games"],
+  "icons": [
+    { "src": "art/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "art/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "art/icon-mask.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

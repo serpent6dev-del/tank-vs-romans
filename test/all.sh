@@ -1,0 +1,4 @@
+#!/bin/sh
+# All battles and skills, twelve processes at a time. Usage: sh test/all.sh "0 0.4 0.9" [seed] [density] [slow]
+cd "$(dirname "$0")/.."
+for b in zama pydna silarus alesia watling graupius sarmi emesa argent vesuvius; do for k in ${1:-0 0.4 0.9}; do echo "$b $k ${2:-7} ${3:-1} ${4:-1}"; done; done | xargs -P 12 -L 1 timeout 60 node test/bot.js | sort
