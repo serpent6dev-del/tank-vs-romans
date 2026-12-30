@@ -1,0 +1,4 @@
+// canister against the nearest cohort at fixed distances, then two pictures of the fight
+module.exports = async ({ p, shot, run }) => {
+  const r = await p.evaluate(() => { const out = []; for (const D of [100, 150, 200, 250, 290]) { TVR.game.build(TVR.game.sim ? TVR.BATTLES.indexOf(TVR.game.sim.def) : 0); const S = TVR.game.sim, k = S.tank, u = S.units.filter((q) => !q.side && q.alive > 60 && !q.horse && !q.ele)[2]; S.units.forEach((q) => { if (q.side) q.list.forEach((i) => { S.x[i] += 900; }); }); k.x = u.x; k.z = u.z + D; k.h = k.ty = k.ay = Math.PI; k.ar = D; k.breech = 'can'; const a = S.stats.down; S.ctl.thr = 0; S.fire(); for (let i = 0; i < 40; i++) S.step(1 / 60); out.push(D + ' m: ' + (S.stats.down - a)); } return out.join(', '); }); console.log(await p.evaluate(() => TVR.game.sim.def.id), 'canister', r);
+};

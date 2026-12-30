@@ -36,7 +36,7 @@ Plain HTML, CSS and JavaScript without a build step. Open `index.html`, or serve
 | --- | --- |
 | `js/` | `sim.js` (rules, runs without graphics), `battles.js`, `world.js` and `models.js` (3D), `story.js`, `text.js`, `main.js` (screens and controls) |
 | `art/` | Story pictures. They are rendered from the models of the game with `tools/art.js` |
-| `test/` | `sh test/all.sh` plays all ten battles with a bot in Node |
+| `test/` | `sh test/all.sh` plays all ten battles with a bot in Node. `test/browser/run.js` tests the controls in a headless browser |
 | `lib/` | [three.js](https://threejs.org) r160, MIT License, see `lib/LICENSE-three.txt` |
 
 The fonts Barlow and Barlow Condensed (SIL Open Font License) come from Google Fonts.
