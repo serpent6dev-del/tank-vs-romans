@@ -360,7 +360,7 @@
   ];
 
   // nerve, aid, sting: see js/sim.js. The test player (test/bot.js) set these values: skill 0 loses each battle, skill 0.5 wins most of them.
-  const TUNE = { acre: [1.25, 1.4, 0.45], tripoli: [1.25, 1.35, 0.5], antioch: [1.2, 1.3, 0.55], safed: [1.35, 1.5, 0.32], mansura: [1.45, 1.5, 0.45], forbie: [1.35, 1.65, 0.6], nile: [1.2, 1.3, 0.55], camp: [1.2, 1.3, 0.55], hattin: [1.2, 1.3, 0.7], jerus: [1.35, 2, 0.4] };
+  const TUNE = { acre: [1.25, 1.4, 0.45], tripoli: [1.25, 1.35, 0.5], antioch: [1.2, 1.3, 0.55], safed: [1.35, 1.5, 0.32], mansura: [1.45, 1.5, 0.45], forbie: [1.35, 1.65, 0.6], nile: [1.15, 1.6, 0.5], camp: [1.2, 1.3, 0.55], hattin: [1.2, 1.3, 0.7], jerus: [1.35, 2, 0.34] };
   for (const d of T.CRUSADE) { const [nerve, aid, sting] = TUNE[d.id]; d.tune = { nerve, aid, sting }; }
 
   if (typeof module !== 'undefined') module.exports = T;
