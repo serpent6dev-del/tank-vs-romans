@@ -9,9 +9,13 @@ h1,h2,h3,p,dl,dd{margin:0}svg{fill:currentColor}
 .red{background:var(--red);color:#fff}.sand{background:var(--sand);color:var(--ink)}
 #c{position:fixed;inset:0;width:100%;height:100%;display:block}
 #grain{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 55%,rgba(20,8,4,.45) 100%)}
-#boot{position:fixed;inset:0;display:grid;place-items:center;font:600 40px var(--cond);color:var(--sand);background:var(--ink)}
+#boot,#splash{position:fixed;inset:0;display:grid;place-items:center;background:#000}
+#boot{align-content:center;justify-items:center;gap:14px;padding:24px;text-align:center;font:600 26px/1.2 var(--cond);color:var(--sand)}#boot small{font-size:19px;color:#a8977f}#boot.ready{cursor:pointer}#boot.ready b{animation:ask 1.8s ease-in-out infinite}@keyframes ask{50%{opacity:.35}}
+#splash{cursor:pointer;transition:opacity .6s ease}#splash.gone{opacity:0;pointer-events:none}
+#splash img{width:min(82vmin,94vw);aspect-ratio:1;object-fit:contain;opacity:0;transform:scale(1.08);transition:opacity 1.5s ease,transform 7s cubic-bezier(.2,.6,.3,1);--e:transparent,#000 7%,#000 93%,transparent;-webkit-mask-image:linear-gradient(90deg,var(--e)),linear-gradient(var(--e));-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,var(--e)),linear-gradient(var(--e));mask-composite:intersect}
+#splash.on img{opacity:1;transform:none}#splash.off img{opacity:0;transition:opacity var(--f,.5s) ease,transform 7s cubic-bezier(.2,.6,.3,1)}
 #lens{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;opacity:0;filter:blur(.6px)}
-#top,#msgs,#crew,#loader,#map,#acts,#title,#end>div,#brief>div,#list,#how,#sBox{zoom:var(--z,1)}
+#top,#msgs,#crew,#loader,#map,#acts,#title,#end>div,#brief>div,#list,#how,#sBox,#sheet>div{zoom:var(--z,1)}
 
 /* ---------- battle ---------- */
 #hud{position:fixed;inset:0;pointer-events:none}#hud button{pointer-events:auto}
@@ -92,6 +96,14 @@ body:not(.touch) #hud button[data-k]::after{content:attr(data-k);margin-left:9px
 .row{display:flex;flex-wrap:wrap;gap:10px}.row button{flex:1 1 130px;min-height:64px;font-size:24px;background:#3a2419;color:#fff}.row .red{background:var(--red)}#eNext{flex-basis:100%}
 @media(max-width:460px){#eStats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
+/* ---------- question, privacy, report ---------- */
+#sheet{position:fixed;inset:0;display:grid;padding:16px;background:rgba(24,10,5,.72);overflow:auto;touch-action:pan-y;overscroll-behavior:contain}#sheet>div{margin:auto;width:min(620px,100%);background:var(--sand);color:var(--ink);padding:clamp(18px,4.6vw,30px);outline:0}
+#sheet h2{font:700 clamp(30px,7.6vw,42px)/1 var(--cond);margin-bottom:12px}#sheet h3{font:700 22px/1.1 var(--cond);margin:18px 0 6px}#sheet p{margin-bottom:9px;font-size:16px;line-height:1.42}#sheet .lead{font-size:18px;font-weight:600}#sheet .row{position:sticky;bottom:-16px;margin:8px 0 4px;padding:8px 0;background:var(--sand)}#sheet .text{margin-right:22px}
+.whys{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:8px;margin:12px 0 14px}.whys button{background:#3a2419;color:#fff;text-align:left;min-height:54px}
+#hoD{padding:4px calc(var(--r) + 4px) 16px calc(var(--l) + 4px);max-width:520px}#hoD>b{display:block;font:700 25px/1.1 var(--cond);margin-bottom:8px}#hoD .row button{min-height:52px;flex-basis:100px}#hoD [aria-pressed=true]{background:var(--sand);color:var(--ink)}
+#repbar{position:fixed;left:50%;top:calc(var(--t) + 60px);transform:translateX(-50%);width:max-content;max-width:calc(100% - 28px);display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 8px;padding:8px 14px;background:var(--sand);color:var(--ink);font:600 19px/1.2 var(--cond)}#repbar span{flex:1 1 100%;text-align:center}#repbar button{background:#3a2419;color:#fff;min-height:48px}
+#end .text{font-size:18px;min-height:48px;margin-top:10px}
+
 /* ---------- wide and low windows ---------- */
 @media(min-width:761px){#crew kbd{display:block;grid-row:1/3}#crew button{grid-template-columns:auto 1fr;gap:1px 12px}#crew b{font-size:21px}body:not(.touch) #crew{bottom:12px}body.touch #crew kbd{display:none}#names strong{font-size:25px}#map{width:150px;height:150px;top:calc(var(--t) + 104px)}#msgs{top:calc(var(--t) + 104px)}body:not(.touch) #acts{bottom:96px}body:not(.touch) #loader{bottom:92px}}
 @media(orientation:landscape){
@@ -103,6 +115,7 @@ body:not(.touch) #hud button[data-k]::after{content:attr(data-k);margin-left:9px
   #names{width:200px}#names .bar{font-size:14px;margin-bottom:3px}#names strong{font-size:18px;margin-bottom:3px}#count dd{font-size:20px}#map{display:none}#msgs{top:calc(var(--t) - 4px);padding:0 230px 0 230px}#msg{font-size:17px;padding:4px 12px}#coach{font-size:18px;padding:6px 12px}
   #crew{left:calc(var(--l) + 154px);right:calc(var(--r) + 252px);transform:none;width:auto}#crew button{grid-template-columns:minmax(0,1fr);min-height:54px;padding:4px 8px;gap:1px}#crew kbd{display:none!important}#crew b{font-size:16px}#crew span{font-size:14px}.load #crew{left:var(--l);right:var(--r)}#acts{bottom:var(--b)}#acts #tFire,.gun #tMg{min-height:84px!important}.drv #tMg{width:112px;height:112px}#stick{bottom:var(--b);width:132px;height:132px}#stick i{left:31px;top:31px}
   #loader{bottom:58px;gap:8px}#loader .round,#loader .big{min-height:60px;font-size:23px}#loader button{min-height:46px}#range{top:calc(50% + 34px);font-size:16px}#range b{font-size:24px}#fight{min-height:58px;font-size:30px}#bTxt{padding:12px 20px}#bTxt h2{font-size:32px}#bTask{margin-top:6px;font-size:17px}#tGo .red{min-height:58px;font-size:26px}#tGo>button{min-height:48px}#sFace svg{width:84px;height:84px}#sBox{grid-template-columns:84px 1fr;padding-bottom:56px}#sSay{font-size:18px}
+  #sheet{padding:8px}#sheet>div{width:min(800px,100%);padding:12px 20px 6px}#sheet h2{font-size:27px;margin-bottom:6px}#sheet p{font-size:15px;line-height:1.35;margin-bottom:5px}#sheet .lead{font-size:16px}#sheet .row{bottom:-8px;margin:2px 0 0;padding:6px 0}#sheet .row button{min-height:48px}.whys{margin:6px 0}.whys button{min-height:48px}
 }
 @media(orientation:landscape) and (max-height:520px) and (max-width:760px){body:not(.load) #crew button{padding:4px 5px}body:not(.load) #crew b{font-size:13px}body:not(.load) #crew span{font-size:12px}}
-@media(prefers-reduced-motion:reduce){#crew button.need:not([aria-pressed=true]){animation:none;background:var(--red)}.cue{animation:none!important;box-shadow:0 0 0 5px #fff}#sArt img{animation:none!important}#sBox{animation:none}}
+@media(prefers-reduced-motion:reduce){#splash img{transform:none}#boot.ready b{animation:none}#crew button.need:not([aria-pressed=true]){animation:none;background:var(--red)}.cue{animation:none!important;box-shadow:0 0 0 5px #fff}#sArt img{animation:none!important}#sBox{animation:none}}

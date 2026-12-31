@@ -17,6 +17,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="art/icon-192.png">
 <link rel="apple-touch-icon" href="art/icon-192.png">
+<link rel="preload" as="image" href="art/serpent6.webp">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="game.css">
@@ -82,7 +83,7 @@
 
 <section id="how" class="scr page" hidden>
   <header><button class="back" data-to="title"></button><h2 id="hoT"></h2></header>
-  <p id="lead"></p><div id="hoL"></div><p id="keys"></p><p id="cred"></p>
+  <p id="lead"></p><div id="hoL"></div><p id="keys"></p><div id="hoD" hidden></div><p id="cred"></p>
 </section>
 
 <section id="story" class="scr" hidden>
@@ -91,9 +92,13 @@
   <button id="sSkip"></button>
 </section>
 
-<section id="end" hidden><div><svg id="eEagle"><use href="#eg"/></svg><h2 id="eTitle"></h2><p id="eWhy"></p><dl id="eStats"></dl><div class="row"><button id="eNext" class="red"></button><button id="eAgain"></button><button id="eMenu"></button></div></div></section>
-<p id="boot">Tank vs Romans …</p>
+<section id="end" hidden><div><svg id="eEagle"><use href="#eg"/></svg><h2 id="eTitle"></h2><p id="eWhy"></p><dl id="eStats"></dl><div class="row"><button id="eNext" class="red"></button><button id="eAgain"></button><button id="eMenu"></button></div><button id="eRep" class="text" hidden></button></div></section>
+<div id="splash" hidden><img alt="Serpent 6 Dev"></div>
+<div id="boot"><b>Tank vs Romans …</b></div>
+<section id="sheet" role="dialog" aria-modal="true" hidden></section>
 
+<script src="js/version.js"></script>
+<script src="js/hub.js"></script>
 <script src="lib/three.min.js"></script>
 <script src="js/battles.js"></script>
 <script src="js/sim.js"></script>
@@ -103,6 +108,7 @@
 <script src="js/models.js"></script>
 <script src="js/world.js"></script>
 <script src="js/audio.js"></script>
+<script src="js/splash.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>

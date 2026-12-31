@@ -30,7 +30,7 @@
   class Sim {
     constructor(def, opt = {}) {
       this.def = def;
-      this.seed = opt.seed || 7;
+      this.seed = this.seed0 = opt.seed || 7; // seed runs on, seed0 stays for a report
       this.density = opt.density || 1;
       this.assist = !!opt.assist;
       this.t = 0; this.ev = []; this.over = null; this.tick = 0;

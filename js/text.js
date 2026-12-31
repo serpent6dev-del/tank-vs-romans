@@ -3,6 +3,7 @@
   'use strict';
   root.TVR.TEXT = {
     et: {
+      tap: ['Puuduta, et alustada', 'Parim koos heliga'], click: ['Alustamiseks klõpsa või puuduta', 'Parim koos heliga'],
       sub: 'Taevaraud', lead: 'Leopard 2A6 rändab ajas kümnesse lahingusse, mille Rooma võitis. Oled iga kord nõrgema poolel. Murra Rooma võitlusvaim või võta leegioni kotkas, enne kui liitlased murduvad.',
       first: 'Alusta lugu', go: 'Jätka', list: 'Lahingud', how: 'Kuidas mängida', tell: 'Vaata lugu uuesti', history: 'Ajaloos', prologue: 'Proloog: öö Kaali kraatri ääres', skip: 'Jäta vahele', nextS: 'Edasi', back: 'Tagasi', all: 'Kõik kümme kotkast on käes. Olete kodus.',
       start: 'Tuld!', again: 'Uuesti', next: 'Edasi', menu: 'Lahingud', resume: 'Jätka', paused: 'Paus', bc: 'eKr', ad: 'pKr', lost1: 'Proovi uuesti',
@@ -31,6 +32,7 @@
       r: { down: 'roomlast maas', fled: 'põgenes', best: 'parim lask', track: 'roomikute all', shells: 'mürsku', mg: 'MG3 lasku', ally: 'liitlasi alles', time: 'aeg' }, best: 'Parim', lang: 'English', sound: 'Heli sees', soundOff: 'Heli väljas', full: 'Täisekraan'
     },
     en: {
+      tap: ['Tap to begin', 'Best with sound on'], click: ['Click or tap to begin', 'Best with sound on'],
       sub: 'Iron from the Sky', lead: 'A Leopard 2A6 travels in time to ten battles that Rome won. You always fight for the weaker side. Break the morale of Rome, or take the eagle of the legion, before your allies break.',
       first: 'Start the story', go: 'Continue', list: 'Battles', how: 'How to play', tell: 'See the story again', history: 'In history', prologue: 'Prologue: a night at the Kaali crater', skip: 'Skip', nextS: 'Next', back: 'Back', all: 'All ten eagles are yours. You are home.',
       start: 'Fire!', again: 'Again', next: 'Continue', menu: 'Battles', resume: 'Continue', paused: 'Paused', bc: 'BC', ad: 'AD', lost1: 'Try again',

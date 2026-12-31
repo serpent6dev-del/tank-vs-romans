@@ -27,6 +27,9 @@
     if (!c) return; const t = now(); if (on && !pad) { const g = c.createGain(), f = c.createBiquadFilter(); g.gain.value = 0.0001; f.type = 'lowpass'; f.frequency.value = 420; f.connect(g).connect(out); const os = [55, 82.4, 110.3, 164.6, 220.8].map((h, i) => { const o = c.createOscillator(), v = c.createGain(), w = c.createOscillator(), d = c.createGain(); o.type = i % 2 ? 'triangle' : 'sawtooth'; o.frequency.value = h; v.gain.value = 0.16 / (1 + i * 0.5); w.frequency.value = 0.05 + i * 0.031; d.gain.value = 0.08 / (1 + i * 0.5); w.connect(d).connect(v.gain); o.connect(v).connect(f); o.start(); w.start(); return [o, w]; }); g.gain.setTargetAtTime(0.42, t, 1.4); pad = { g, os }; }
     else if (!on && pad) { const p = pad; pad = null; p.g.gain.cancelScheduledValues(t); p.g.gain.setTargetAtTime(0.0001, t, 0.5); for (const q of p.os) for (const o of q) o.stop(t + 3); }
   };
+  A.clip = function (data, rate, v) { // a made sound; the answer stops it over the given seconds
+    if (!c) return () => {}; const b = c.createBuffer(1, data.length, rate), s = c.createBufferSource(), g = c.createGain(); b.getChannelData(0).set(data); s.buffer = b; g.gain.value = v; s.connect(g).connect(out); s.start(); return (sec) => { try { g.gain.setTargetAtTime(0.0001, now(), Math.max(0.01, sec / 4)); s.stop(now() + sec); } catch (e) { /* it is over */ } };
+  };
   A.pause = (p) => { if (c) p ? c.suspend() : c.resume(); };
   /* seat: the steel around the crew takes the high notes away */
   A.frame = function (o) {
