@@ -149,12 +149,13 @@
   /* ---------- what the player sees: one sheet over everything (question, privacy, reasons), one line, one part of a page ---------- */
   const el = (tag, text, c) => { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (c) e.className = c; return e; }, button = (text, f, c) => { const b = el('button', text, c); b.type = 'button'; b.onclick = f; return b; };
   let kind = '', from = ''; const box = () => document.getElementById('sheet');
-  function sheet(k) {
+  function sheet(k, own) { // own: a question of the game itself, { title, lead, text, yes, no, done }
     from = k === 'priv' && kind === 'ask' ? 'ask' : ''; kind = k; const b = box(), d = el('div'); b.hidden = !k; b.replaceChildren(); if (!k) return;
     const line = (...x) => { const e = el('div', undefined, 'row'); e.append(...x); d.append(e); };
     if (k === 'ask') { d.append(el('h2', t('title')), el('p', t('ask'), 'lead')); for (const i of ['whys', 'what', 'error', 'no13', 'later']) d.append(el('p', t(i))); line(...['yes', 'no'].map((a) => button(t(a), () => { answer(a === 'yes'); sheet(''); draw(); }))); d.append(button(t('more'), () => sheet('priv'), 'text')); const l = button(T.TEXT[lang()].lang, () => { document.getElementById('langB').click(); sheet('ask'); }, 'text'); d.append(l); }
     if (k === 'priv') { d.append(el('h2', t('more'))); for (const [h, ...ps] of t('priv')) d.append(el('h3', h), ...ps.map((x) => el('p', x))); line(button(t('back'), back)); }
     if (k === 'why') { d.append(el('h2', t('report')), el('p', t('lead'), 'lead')); const w = el('div', undefined, 'whys'); w.append(...WHY.map((a) => button(t(a), () => { sheet(''); playerSays(a); }))); d.append(w, el('p', t('sends'))); line(button(t('close'), back)); }
+    if (k === 'own') { d.append(el('h2', own.title), el('p', own.lead, 'lead'), el('p', own.text)); line(button(own.yes, () => { sheet(''); own.done(); }, 'red'), button(own.no, back)); }
     b.append(d); b.scrollTop = 0; d.tabIndex = -1; d.focus({ preventScroll: true }); // no button has the focus, so that Yes and No look the same
   }
   function back() { if (!kind) return false; sheet(from); return true; } // the back key and Escape. The question closed without an answer comes again at the next start
@@ -178,5 +179,5 @@
     document.addEventListener('pointerdown', (e) => { const b = e.target && e.target.closest && e.target.closest('button'); if (b) note('tap', b.id || cut(b.textContent.trim(), 30)); else if (fighting()) note('field', `${Math.round((e.clientX / innerWidth) * 100)},${Math.round((e.clientY / innerHeight) * 100)}`); }, true); document.addEventListener('keydown', (e) => { if (!e.repeat) note('key', e.code || e.key); }, true);
     addEventListener('pagehide', bye); document.addEventListener('visibilitychange', () => { note('page', document.hidden ? 'hidden' : 'shown'); if (document.hidden) { if (cur) store.set('statscur', cur); bye(); } });
   }
-  T.hub = { on, STR, WHY, start, begin, end, played, watch, note, draw, back, ask: () => { if (on() && !asked()) sheet('ask'); }, get open() { return !!kind; }, post };
+  T.hub = { on, STR, WHY, start, begin, end, played, watch, note, draw, back, sure: (own) => sheet('own', own), ask: () => { if (on() && !asked()) sheet('ask'); }, get open() { return !!kind; }, post };
 })(window);

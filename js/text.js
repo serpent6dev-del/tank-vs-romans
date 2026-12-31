@@ -29,7 +29,8 @@
       },
       won: { zama: 'Kartaago jääb püsti', pydna: 'Falang pidas vastu', silarus: 'Spartacus on vaba', alesia: 'Vercingetorix ei alistu', watling: 'Boudica võidab', graupius: 'Kaledoonia jääb vabaks', sarmi: 'Daakia müür peab', emesa: 'Palmyra jääb püsti', argent: 'Rein jääb piiriks', vesuvius: 'Kümnes kotkas' }, lost: 'Ajalugu ei muutunud',
       wonWhy: 'Rooma taandub ja ajalugu läheb siit teist teed.', whyTank: 'Roomlased said tangi kätte: optika on mudane ja mootor põleb.', whyAlly: 'Liitlased murdusid enne, kui jõudsid neid aidata.',
-      r: { down: 'roomlast maas', fled: 'põgenes', best: 'parim lask', track: 'roomikute all', shells: 'mürsku', mg: 'MG3 lasku', ally: 'liitlasi alles', time: 'aeg' }, best: 'Parim', lang: 'English', sound: 'Heli sees', soundOff: 'Heli väljas', full: 'Täisekraan'
+      r: { down: 'roomlast maas', fled: 'põgenes', best: 'parim lask', track: 'roomikute all', shells: 'mürsku', mg: 'MG3 lasku', ally: 'liitlasi alles', time: 'aeg' }, best: 'Parim', lang: 'English', sound: 'Heli sees', soundOff: 'Heli väljas', full: 'Täisekraan',
+      zero: { b: 'Alusta otsast', title: 'Alustad otsast?', lead: 'Kõik võidetud kotkad ja parimad tulemused kustuvad.', text: 'Lugu algab uuesti proloogist. Keel ja heli jäävad samaks. Tagasi võtta seda ei saa.', yes: 'Kustuta ja alusta otsast', no: 'Loobu' }
     },
     en: {
       tap: ['Tap to begin', 'Best with sound on'], click: ['Click or tap to begin', 'Best with sound on'],
@@ -58,7 +59,8 @@
       },
       won: { zama: 'Carthage still stands', pydna: 'The phalanx held', silarus: 'Spartacus is free', alesia: 'Vercingetorix does not surrender', watling: 'Boudica wins', graupius: 'Caledonia stays free', sarmi: 'The Dacian wall holds', emesa: 'Palmyra still stands', argent: 'The Rhine stays the border', vesuvius: 'The tenth eagle' }, lost: 'History did not change',
       wonWhy: 'Rome retreats, and history takes another road from here.', whyTank: 'The Romans took the tank: mud on the optics and fire in the engine.', whyAlly: 'The allies broke before you could help them.',
-      r: { down: 'Romans down', fled: 'ran away', best: 'best shot', track: 'under the tracks', shells: 'shells', mg: 'MG3 rounds', ally: 'allies left', time: 'time' }, best: 'Best', lang: 'Eesti', sound: 'Sound on', soundOff: 'Sound off', full: 'Full screen'
+      r: { down: 'Romans down', fled: 'ran away', best: 'best shot', track: 'under the tracks', shells: 'shells', mg: 'MG3 rounds', ally: 'allies left', time: 'time' }, best: 'Best', lang: 'Eesti', sound: 'Sound on', soundOff: 'Sound off', full: 'Full screen',
+      zero: { b: 'Start over', title: 'Start over?', lead: 'All your eagles and best results will be deleted.', text: 'The story starts again with the prologue. Language and sound stay the same. You cannot undo this.', yes: 'Delete and start over', no: 'Cancel' }
     }
   };
 })(window);

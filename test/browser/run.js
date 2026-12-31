@@ -1,4 +1,4 @@
-// Tests in a headless browser: CHROME=<chrome-headless-shell> node test/browser/run.js <uiflow|uitouch|uihub|mid2|long> <battle 0-9> <width> <height> [touch]
+// Tests in a headless browser: CHROME=<chrome-headless-shell> node test/browser/run.js <uiflow|uitouch|uihub|uizero|mid2|long> <battle 0-9> <width> <height> [touch]
 // Needs playwright-core (NODE_PATH). OUT = folder for the pictures, LOC = locale.
 const { chromium } = require('playwright-core'), http = require('http'), fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '../..'), [, , sc = 'menu', b = '0', w = '1280', h = '720', touch] = process.argv;
