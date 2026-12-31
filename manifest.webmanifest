@@ -1,7 +1,7 @@
 {
   "name": "Tank vs Romans",
   "short_name": "Tank vs Romans",
-  "description": "A Leopard 2A6 travels in time to ten battles that Rome won.",
+  "description": "A Leopard 2A6 travels in time to ten battles that Rome won, and ten battles of the Knights Templar.",
   "start_url": "./",
   "scope": "./",
   "display": "fullscreen",

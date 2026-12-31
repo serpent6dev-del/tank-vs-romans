@@ -1,7 +1,7 @@
 /* Pictures for the story, made from the models of the game: a posed scene, then ink lines, brush strokes and colour. Run with tools/art.js. */
 (function () {
   'use strict';
-  const T = window.TVR, THREE = window.THREE, M = T.models, B = Object.fromEntries(T.BATTLES.map((b) => [b.id, b])), PI = Math.PI, rnd = (a, b) => a + Math.random() * (b - a);
+  const T = window.TVR, THREE = window.THREE, M = T.models, B = Object.fromEntries([...T.BATTLES, ...T.CRUSADE].map((b) => [b.id, b])), PI = Math.PI, rnd = (a, b) => a + Math.random() * (b - a);
   let seed = 7; Math.random = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
   const FULL = `varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}`;
 
@@ -19,7 +19,7 @@
       float D(vec2 u){float z=texture2D(d,u).r*2.-1.;return 2.*nf.x*nf.y/(nf.y+nf.x-z*(nf.y-nf.x));}
       float L(vec3 c){return dot(c,vec3(.3,.59,.11));}
       void main(){vec3 c=texture2D(a,v).rgb;float z=D(v);vec2 wob=(texture2D(noi,v*vec2(3.,3.7)).rg-.5)*px*3.;float e=0.;
-        for(int i=0;i<2;i++){float r=i==0?1.6:2.7;vec2 p=px*r,u=v+wob;float A=D(u+vec2(p.x,0.)),B=D(u-vec2(p.x,0.)),C=D(u+vec2(0.,p.y)),E=D(u-vec2(0.,p.y)),z0=D(u);float q=abs(A+B-2.*z0)+abs(C+E-2.*z0);float w=smoothstep(.02,.075,q/(z0*(.55+z0*.012)));e+=w*(i==0?.75:.45);}
+        for(int i=0;i<2;i++){float r=i==0?1.6:2.7;vec2 p=px*r,u=v+wob;float A=D(u+vec2(p.x,0.)),B=D(u-vec2(p.x,0.)),C=D(u+vec2(0.,p.y)),E=D(u-vec2(0.,p.y)),z0=D(u);float q=(abs(1./A+1./B-2./z0)+abs(1./C+1./E-2./z0))*z0*z0;float w=smoothstep(.02,.075,q/(z0*(.55+z0*.012)));e+=w*(i==0?.75:.45);}
         float th=mix(.75,1.,texture2D(noi,v*5.).b);e=clamp(e,0.,1.)*ink*smoothstep(420.,60.,z)*th;
         float lx=L(texture2D(a,v+vec2(px.x*2.,0.)).rgb)-L(texture2D(a,v-vec2(px.x*2.,0.)).rgb),ly=L(texture2D(a,v+vec2(0.,px.y*2.)).rgb)-L(texture2D(a,v-vec2(0.,px.y*2.)).rgb);e=max(e,smoothstep(.16,.42,length(vec2(lx,ly)))*.5*ink*smoothstep(200.,20.,z));
         float bl=L(c);e*=1.-smoothstep(.72,.95,bl);float l=bl,ls=smoothstep(0.,1.,l);float st=floor(l*7.+.5)/7.;c*=mix(1.,(st+.04)/(l+.04),.28);c=mix(vec3(l),c,k.y);c=mix(c,c*c*(3.-2.*c),k.x);c=mix(c,c*sh*2.,(1.-ls)*.75);c=mix(c,1.-(1.-c)*(1.-hi*.55),ls*.6);c*=k.z;
@@ -88,14 +88,15 @@
       crew(-2.3, 0.7, 1.05); crew(-1.35, -0.35, 0.5, { helm: 'none', hair: '#4a2a1c' }); crew(1.35, -0.5, -0.5); crew(2.45, 2.0, -2.0, { helm: 'none', hair: '#8d8a84' }); bearer(0.18, -1.15, 0.02, 1, 0); solid(new M.Geo().cyl(0.09, 0.09, 0.34, 10, 0, 0.17, 0, '#b8c0c4').cyl(0.07, 0.07, 0.09, 10, 0, 0.38, 0, '#c4261d').build(), -0.75, 0, 1.75); for (let i = 0; i < 34; i++) spark(rnd(-0.8, 1), rnd(0.6, 3.6), rnd(0.6, 2), rnd(0.015, 0.05), '#ffb04a', 1.5); for (const [x, z, s] of [[-9, -13, 1.6], [-13, -9, 1.7], [8, -14, 1.7], [12, -9, 1.6], [-4, -19, 1.8], [4, -20, 1.8], [-6, -15, 1.3]]) solid(M.PROPS[Math.abs(x) === 6 ? 'birch' : 'fir']().build(), x, 0, z, rnd(0, 6), s); } },
     f5: { mosaic: 1, base: 'zama', look: { sun: [-0.3, -0.5, -0.75], sky: ['#3f7288', '#8fb0ac'], fog: '#c9c29a', fogD: 0.008, weather: 'none', props: [['rock', 0]] }, lines: [], art: [], tank: [-0.9, 0, PI / 2 - 0.16, PI / 2 - 0.05], run: 0.1, idle: 1, cam: [-0.2, 3.7, 25], at: [-0.2, 3.1, 0], fov: 34, g: { ink: 1.2, con: 0.8, sat: 1.35, gain: 1.15, brush: 5, vig: 0 }, extra() { const G = B.zama.gear; for (const [x, z, r] of [[-3.9, 6.6, 0.4], [4.2, 6.6, -0.4]]) soldier(G, x, z, r, { crest: '#d2281e' }, 1.15); eagle(-0.2, 5.4, 0, 2.9, 0, 0); } }
   };
+  Object.assign(S, window.SCENES2({ T, THREE, M, B, PI, rnd, add, spark, rain, glow, solid, basic, bolt, stars, crew, smoke, dot, NIGHT, nightG, W: () => W }));
   S.share = { ...S.zama, wide: 1, cam: [3.4, 1.2, -14.5], at: [1.9, 2.5, 0], fov: 38 };
 
   let fin = null, size = '';
   window.ART = Object.keys(S);
   window.draw = function (id, k = 1) {
     const s = S[id], b = B[s.base], w = Math.round((s.wide ? 1200 : 960) * k), h = Math.round((s.wide ? 630 : 1200) * k), cv = document.getElementById('c'); seed = 7 + id.length * 31 + id.charCodeAt(0);
-    if (!W) { W = new T.World(cv); W.pr = 1; W.parts.material.fragmentShader = W.parts.material.fragmentShader.replace('vec3(1./2.2)', 'vec3(1.)'); } if (size !== w + 'x' + h) { W.resize(w, h); fin = Finish(W.r, w, h); size = w + 'x' + h; }
-    const def = { ...b, lines: s.lines, art: s.art, river: s.river, wall: s.wall, slow: null, bombs: 0, look: { ...b.look, ...s.look, props: s.look && s.look.props ? s.look.props : b.look.props, rows: s.rows } }, sim = new T.Sim(def, { density: 1, seed: 11 }), k0 = sim.tank;
+    if (!W) { W = new T.World(cv); W.pr = 1; W.near = 900; W.parts.material.fragmentShader = W.parts.material.fragmentShader.replace('vec3(1./2.2)', 'vec3(1.)'); } if (size !== w + 'x' + h) { W.resize(w, h); fin = Finish(W.r, w, h); size = w + 'x' + h; }
+    const def = { ...b, lines: s.lines, art: s.art, river: s.river, wall: s.wall, slow: null, bombs: 0, waves: null, town: null, fires: 0, ford: null, aside: 0, zmin: undefined, zmax: undefined, nail: 0, tune: null, look: { ...b.look, ...s.look, props: s.look && s.look.props ? s.look.props : b.look.props, rows: s.rows || (s.look && s.look.rows) } }, sim = new T.Sim(def, { density: 1, seed: 11 }), k0 = sim.tank;
     const [x, z, hd, ty] = s.tank; k0.x = x; k0.z = z; k0.h = hd; k0.ty = k0.ay = ty; k0.v = s.speed ? -0 : 0; sim.props = sim.props.filter((p) => p.k === 'fort' || Math.hypot(p.x - (s.cam[0] + x) / 2, p.z - (s.cam[2] + z) / 2) > 26); if (s.gap) for (const q of sim.walls) if (Math.abs(q.x) < 6) q.alive = false;
     if (X) W.scene.remove(X); W.load(def, sim); X = new THREE.Group(); W.scene.add(X); O = new THREE.Scene(); O.add(new THREE.Group()); if (W.volc && s.volc) W.volc.position.set(...s.volc);
     sim.idle = !!s.idle; k0.ae = 0.05; for (let t = 0; t < s.run; t += 1 / 60) { k0.x = x; k0.z = z + (s.speed ? Math.cos(hd) * s.speed * (t - s.run) * 0 : 0); k0.ty = k0.ay = ty; sim.step(1 / 60); sim.ev.length = 0; W.update(1 / 60); } k0.v = s.speed || 0; k0.dist += 2;

@@ -188,7 +188,7 @@
       const ring = (r, w, seg = 64) => { const g = new THREE.RingGeometry(r - w, r, seg); g.rotateX(-Math.PI / 2); return g; }, mat = (c, o = 0.9) => new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: o, depthTest: false, depthWrite: false, side: THREE.DoubleSide });
       const add = (g, m) => { const o = new THREE.Mesh(g, m); o.renderOrder = 8; o.visible = false; o.frustumCulled = false; this.scene.add(o); return o; };
       this.mark = add(ring(5, 0.5), mat('#ffffff')); this.aimR = add(ring(1, 0.06), mat('#ffffff', 0.8)); this.dest = add(ring(3.2, 0.35, 6), mat('#ffd27a'));
-      const fg = new THREE.BufferGeometry(); fg.setAttribute('position', new THREE.BufferAttribute(new Float32Array(64 * 3), 3)); fg.setAttribute('kind', new THREE.BufferAttribute(new Float32Array(64), 1));
+      const fg = new THREE.BufferGeometry(); fg.setAttribute('position', new THREE.BufferAttribute(new Float32Array(98 * 3), 3)); fg.setAttribute('kind', new THREE.BufferAttribute(new Float32Array(98), 1));
       this.flags = new THREE.Points(fg, new THREE.ShaderMaterial({ uniforms: { uPx: { value: 1 } }, transparent: true, depthTest: false, depthWrite: false, vertexShader: `attribute float kind;uniform float uPx;varying float vK;void main(){vK=kind;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);gl_PointSize=(kind>1.5?30.:17.)*uPx;}`, // unit signs for the commander
         fragmentShader: `varying float vK;void main(){vec2 p=gl_PointCoord*2.-1.;float d=vK>.5?max(abs(p.x),abs(p.y))*1.35:abs(p.x)+abs(p.y);if(d>1.)discard;if(vK>1.5){float a=atan(p.y,p.x),r=length(p),st=.52+.3*cos(a*5.+1.5708);if(r>st+.12)discard;gl_FragColor=vec4(r>st?vec3(.05,.12,.25):vec3(1.,.82,.3),1.);return;}vec3 c=vK>.5?vec3(.16,.5,.86):vec3(.82,.1,.06);gl_FragColor=vec4(d>.72?vec3(1.):c,.95);${END}}` })); this.flags.frustumCulled = false; this.flags.renderOrder = 10; this.scene.add(this.flags);
       // curtain of light around the place of impact, an arrow above it, and the light of the eagle
@@ -212,7 +212,7 @@
       this.def = def; this.sim = sim; this.arrive = 0; this.bubble.visible = false; const L = def.look, U = this.U, col = (u, h) => u.value.set(h);
       const s = V3(L.sun).normalize(); U.uSun.value.copy(s); U.uS.value.set(s.x / -s.y, s.z / -s.y); col(U.uSunC, L.sunC); U.uSunC.value.multiplyScalar(1.12); col(U.uAmb, L.amb); U.uAmb.value.multiplyScalar(1.25); col(U.uFog, L.fog); U.uFogD.value = L.fogD; col(U.uSh, L.shadow);
       col(this.skyU.top, L.sky[0]); col(this.skyU.low, L.sky[1]); col(this.gU.g0, L.ground[0]); col(this.gU.g1, L.ground[1]); col(this.gU.g2, L.ground[2]); col(this.gCol, L.ground[1]); this.gU.uWet.value = L.weather === 'rain' ? 1 : 0; col(this.farU.uC, L.farC); this.farU.uH.value = { dunes: 30, mountains: 104, hills: 58, highlands: 86 }[L.far]; U.uRiver.value.set(def.river ? def.river.z0 : 0, def.river ? def.river.z1 : 0, def.river ? 1 : 0, 0); U.uPond.value.set(...(L.pond || [0, 0, 0, 0])); this.volcano(L.volcano); U.uAim.value.w = 0;
-      const W = this.wU, w = L.weather; this.wx.visible = w !== 'none'; W.uV.value.set(...(w === 'rain' ? [-4, -34, 3] : w === 'embers' ? [2, 1.4, -1.5] : w === 'snow' ? [3, -4.5, 2] : w === 'leaves' ? [4, -2, 2] : w === 'ash' ? [2.4, -1.5, -1] : [5, -0.3, 2])); W.uL.value = w === 'rain' ? 0.028 : w === 'leaves' ? 0.05 : w === 'snow' ? 0.02 : w === 'ash' ? 0.04 : 0.014; W.uC.value.set(...(w === 'rain' ? [0.55, 0.62, 0.66, 0.5] : w === 'embers' ? [2, 0.7, 0.2, 0.8] : w === 'mist' ? [0.8, 0.85, 0.8, 0.16] : w === 'snow' ? [1, 1, 1, 0.95] : w === 'leaves' ? [0.95, 0.42, 0.08, 0.95] : w === 'ash' ? [1.3, 0.5, 0.2, 0.75] : [0.95, 0.75, 0.5, 0.35]));
+      const W = this.wU, w = L.weather; this.wx.visible = w !== 'none'; W.uV.value.set(...(w === 'rain' ? [-4, -34, 3] : w === 'embers' ? [2, 1.4, -1.5] : w === 'snow' ? [3, -4.5, 2] : w === 'leaves' ? [4, -2, 2] : w === 'ash' ? [2.4, -1.5, -1] : w === 'sand' ? [15, -0.6, 5] : [5, -0.3, 2])); W.uL.value = w === 'rain' ? 0.028 : w === 'leaves' ? 0.05 : w === 'snow' ? 0.02 : w === 'ash' ? 0.04 : w === 'sand' ? 0.03 : 0.014; W.uC.value.set(...(w === 'rain' ? [0.55, 0.62, 0.66, 0.5] : w === 'embers' ? [2, 0.7, 0.2, 0.8] : w === 'mist' ? [0.8, 0.85, 0.8, 0.16] : w === 'snow' ? [1, 1, 1, 0.95] : w === 'leaves' ? [0.95, 0.42, 0.08, 0.95] : w === 'ash' ? [1.3, 0.5, 0.2, 0.75] : w === 'sand' ? [1, 0.78, 0.5, 0.55] : [0.95, 0.75, 0.5, 0.35]));
       this.dyn.traverse((o) => { if (o.isMesh && o.geometry) o.geometry.dispose(); }); this.dyn.clear(); this.crowd(); this.scenery();
       this.decals.A.dB.array.fill(0); this.decals.A.dB.needsUpdate = true; this.parts.A.pA.array.fill(-99); this.parts.dirty = true; this.gorep.A.pA.array.fill(-99); this.gorep.dirty = true; this.pools.A.dB.array.fill(0); this.pools.dirty = true; U.uGore.value = 0; this.wet = 0; this.tr.list.length = 0; this.jav.count = 0; this.lastDist = [0, 0]; this.shake = 0; U.uFlash.value.w = 0;
       this.dustC = L.dust;
@@ -229,35 +229,51 @@
       }
       this.volc.visible = true;
     }
+    /* The crowd: each frame the men in the picture are sorted into near (full shape), far (simple shape) and shadows. */
     crowd() {
-      const S = this.sim, G = this.def.gear, A = this.def.allyGear, n = S.n; this.buf = new Float32Array(n * 8); this.ibs = [];
-      const R = new Float32Array(n * 2); for (let i = 0; i < n; i++) { const u = S.units[S.un[i]], w = S.kd[i] === 4 ? A.weapon : 'pilum'; R[i * 2] = S.r[i]; R[i * 2 + 1] = S.kd[i] === 4 ? (w === 'sarissa' ? (S.sz[i] > u.hd - 6 ? 1.42 : 0.35 + S.r[i] * 0.2) : w === 'spear' ? 0.5 : 0.7) : S.kd[i] === 3 ? 0 : 0.12; }
-      const bare = !!A.bare;
+      const S = this.sim, G = this.def.gear, A = this.def.allyGear, n = S.n, W = 10; this.sets = [];
+      const R = (this.rot = new Float32Array(n * 2)); for (let i = 0; i < n; i++) { const u = S.units[S.un[i]], w = S.kd[i] === 4 ? A.weapon : 'pilum'; R[i * 2] = S.r[i]; R[i * 2 + 1] = S.kd[i] === 4 ? (w === 'sarissa' ? (S.sz[i] > u.hd - 6 ? 1.42 : 0.35 + S.r[i] * 0.2) : w === 'spear' ? 0.5 : 0.7) : S.kd[i] === 3 ? 0 : 0.12; }
+      const bare = !!A.bare, two = this.def.part === 2;
+      const set = (a, b, make, hip, side) => {
+        const full = make(0), low = make(1), q = { a, b };
+        const mesh = (src, mat, order) => { const f = new Float32Array((b - a) * W), ib = new THREE.InstancedInterleavedBuffer(f, W, 1), g = new THREE.InstancedBufferGeometry(); ib.setUsage(THREE.DynamicDrawUsage); for (const k in src.attributes) g.setAttribute(k, src.attributes[k]); g.setAttribute('iA', new THREE.InterleavedBufferAttribute(ib, 4, 0)); g.setAttribute('iB', new THREE.InterleavedBufferAttribute(ib, 4, 4)); g.setAttribute('iR', new THREE.InterleavedBufferAttribute(ib, 2, 8)); g.instanceCount = 0; const m = new THREE.Mesh(g, mat); m.frustumCulled = false; m.renderOrder = order; this.dyn.add(m); return { f, ib, g, m, n: 0 }; };
+        q.l = [mesh(full, this.crowdM(hip, side), 0), mesh(low, this.crowdM(hip, side), 0), mesh(low, this.crowdS(hip), 2)]; this.sets.push(q); return q;
+      };
       T.KINDS.forEach((k, id) => {
         const [a, b] = S.groups[id]; if (b <= a) return; const side = S.sd[a], g = side ? A : G;
-        const make = (low) => (k === 'leg' ? M.man(G, { low, crest: '#d2281e' }) : k === 'std' ? M.man(G, { low, std: 1, crest: '#b3201c' }) : k === 'ally' ? M.man(A, { low, bare }) : k === 'ele' ? M.elephant(g, low) : M.rider(g, low, side));
-        const ib = new THREE.InstancedInterleavedBuffer(this.buf.subarray(a * 8, b * 8), 8, 1); ib.setUsage(THREE.DynamicDrawUsage); this.ibs.push(ib); const ra = new THREE.InstancedBufferAttribute(R.slice(a * 2, b * 2), 2), hip = k === 'ele' ? 0.45 : k === 'cav' || k === 'acav' ? 0.75 : 0.62;
-        for (const low of [0, 1]) {
-          const src = make(low), q = new THREE.InstancedBufferGeometry(); for (const n2 in src.attributes) q.setAttribute(n2, src.attributes[n2]); q.setAttribute('iA', new THREE.InterleavedBufferAttribute(ib, 4, 0)); q.setAttribute('iB', new THREE.InterleavedBufferAttribute(ib, 4, 4)); q.setAttribute('iR', ra); q.instanceCount = b - a;
-          const m = new THREE.Mesh(q, low ? this.crowdS(hip) : this.crowdM(hip, side)); m.frustumCulled = false; m.renderOrder = low ? 2 : 0; this.dyn.add(m);
-        }
+        const make = (low) => (two ? (k === 'leg' ? M.soldier(G, { low }) : k === 'std' ? M.soldier(G, { low, std: 1 }) : k === 'naf' ? M.soldier(G, { low, pot: 1 }) : k === 'ally' ? M.soldier(A, { low }) : M.horseman(g, low, k)) : k === 'leg' ? M.man(G, { low, crest: '#d2281e' }) : k === 'std' ? M.man(G, { low, std: 1, crest: '#b3201c' }) : k === 'ally' ? M.man(A, { low, bare }) : k === 'ele' ? M.elephant(g, low) : M.rider(g, low, side));
+        set(a, b, make, k === 'ele' || k === 'cam' ? 0.45 : T.MOUNT[id] ? 0.75 : 0.62, side).skip = k === 'hero' ? S.hero.i : k === 'acav' ? S.twins : -1;
       });
+      if (S.hero) set(S.hero.i, S.hero.i + 1, M.blackRider, 0.75, 0).skip = -1; if (S.twins >= 0) set(S.twins, S.twins + 1, M.twoRiders, 0.75, 1).skip = -1; // two shapes for one person only
+    }
+    place(inside) { // inside = the loader's place: his small window looks along the gun, so nothing is left out
+      const S = this.sim, c = this.cam, v = c.matrixWorldInverse.elements, p = c.projectionMatrix.elements, zoom = Math.tan((c.fov * Math.PI) / 360) / 0.384, near = (this.near || 95) / zoom, dark = 210 / zoom, { x, y, z, h, tilt, ph, amp, pose } = S, R = this.rot, px = p[0], py = p[5], ox = p[8], oy = p[9], mx = 7 * px, my = 7 * py;
+      for (const q of this.sets) {
+        const [A, B, C] = q.l; let a = 0, b = 0, d = 0;
+        for (let i = q.a; i < q.b; i++) {
+          const Y = y[i]; if (Y < -20 || i === q.skip) continue; const X = x[i], Z = z[i], w = -(v[2] * X + v[6] * Y + v[10] * Z + v[14]); let far = false;
+          if (!inside) { if (w < -7) continue; const cx = px * (v[0] * X + v[4] * Y + v[8] * Z + v[12]) - ox * w; if (cx > w + mx || cx < -w - mx) continue; const cy = py * (v[1] * X + v[5] * Y + v[9] * Z + v[13]) - oy * w; if (cy > w + my || cy < -w - my) continue; far = w > near; }
+          const r0 = R[i * 2], r1 = R[i * 2 + 1], put = (f, o) => { f[o] = X; f[o + 1] = Y; f[o + 2] = Z; f[o + 3] = h[i]; f[o + 4] = tilt[i]; f[o + 5] = ph[i]; f[o + 6] = amp[i]; f[o + 7] = pose[i]; f[o + 8] = r0; f[o + 9] = r1; };
+          if (far) put(B.f, 10 * b++); else put(A.f, 10 * a++); if (w < dark) put(C.f, 10 * d++);
+        }
+        for (const [k, n] of [[A, a], [B, b], [C, d]]) { k.g.instanceCount = n; k.m.visible = n > 0; if (n) { k.ib.clearUpdateRanges(); k.ib.addUpdateRange(0, n * 10); k.ib.needsUpdate = true; } }
+      }
     }
     scenery() {
       const S = this.sim, plain = this.lit(), add = (geo, n) => { const m = new THREE.InstancedMesh(geo, plain, n), s = new THREE.InstancedMesh(geo, this.shadowM, n); s.instanceMatrix = m.instanceMatrix; m.frustumCulled = s.frustumCulled = false; s.renderOrder = 2; this.dyn.add(m, s); return m; };
       this.pm = {}; const by = {}; for (const p of S.props) (by[p.k] = by[p.k] || []).push(p);
       for (const k in by) { const m = (this.pm[k] = { m: add(M.PROPS[k]().build(), by[k].length), l: by[k] }); by[k].forEach((p, i) => { p.i = i; this.prop(m.m, p); }); }
       const wt = S.walls.filter((w) => w.tower), ww = S.walls.filter((w) => !w.tower); this.wall = null;
-      if (S.walls.length) { const a = add(M.palisade(), ww.length + wt.length), b = add(M.tower(), wt.length); this.wall = { a, b }; S.walls.forEach((w, i) => { w.i = i; w.j = wt.indexOf(w); this.wallSet(w); }); }
-      const G = { onager: M.onager(), scorp: M.scorpion() };
-      this.arts = S.arts.map((a) => { const [base, arm, y] = G[a.k], g = new THREE.Group(), p = new THREE.Group(); for (const [geo, to] of [[base, g], [arm, p]]) { const m = new THREE.Mesh(geo, plain), s = new THREE.Mesh(geo, this.shadowM); m.frustumCulled = s.frustumCulled = false; s.renderOrder = 2; to.add(m, s); } p.position.set(0, y, a.k === 'onager' ? 0 : 0.75); g.add(p); g.position.set(a.x, a.y, a.z); this.dyn.add(g); return { g, p, a }; });
+      if (S.walls.length) { const st = this.def.wall.stone, a = add(st ? M.stoneWall() : M.palisade(), ww.length + wt.length), b = add(st ? M.stoneTower() : M.tower(), wt.length); this.wall = { a, b, c: st ? add(M.rubble(), S.walls.length) : null }; S.walls.forEach((w, i) => { w.i = i; w.j = wt.indexOf(w); this.wallSet(w); }); }
+      this.boxes = []; const G = { onager: M.onager(), scorp: M.scorpion() }; if (S.arts.some((a) => a.k === 'treb')) G.treb = M.trebuchet(); if (this.def.part) this.crateGeo = M.crate(); this.plain = plain;
+      this.arts = S.arts.map((a) => { const [base, arm, y] = G[a.k], g = new THREE.Group(), p = new THREE.Group(); for (const [geo, to] of [[base, g], [arm, p]]) { const m = new THREE.Mesh(geo, plain), s = new THREE.Mesh(geo, this.shadowM); m.frustumCulled = s.frustumCulled = false; s.renderOrder = 2; to.add(m, s); } p.position.set(0, y, a.k === 'scorp' ? 0.75 : 0); g.add(p); g.position.set(a.x, a.y, a.z); this.dyn.add(g); return { g, p, a }; });
     }
     prop(m, p) {
-      const o = this.o3 || (this.o3 = new THREE.Object3D()), low = p.k === 'tent' || p.k === 'wagon' || p.k === 'scrub', f = p.fall; o.position.set(p.x, 0, p.z); o.scale.set(p.s, p.s * (low ? 1 - f * 0.82 : 1), p.s);
+      const o = this.o3 || (this.o3 = new THREE.Object3D()), low = p.k === 'tent' || p.k === 'wagon' || p.k === 'scrub' || p.k === 'reed' || p.k === 'tent2' || !!p.b, f = p.fall; o.position.set(p.x, 0, p.z); o.scale.set(p.s, p.s * (low ? 1 - f * 0.82 : 1), p.s);
       if (low || !f) o.quaternion.setFromAxisAngle(this.v3 || (this.v3 = new THREE.Vector3(0, 1, 0)), p.r); else { const ax = new THREE.Vector3(Math.cos(p.dir), 0, -Math.sin(p.dir)); o.quaternion.setFromAxisAngle(ax, f * 1.5).multiply(new THREE.Quaternion().setFromAxisAngle(this.v3, p.r)); }
       o.updateMatrix(); m.setMatrixAt(p.i, o.matrix); m.instanceMatrix.needsUpdate = true;
     }
-    wallSet(w) { const o = this.o3 || (this.o3 = new THREE.Object3D()); o.quaternion.identity(); o.position.set(w.x, w.alive ? 0 : -0.2, w.z); o.scale.set(1, w.alive ? 1 : 0.1, w.alive ? 1 : 1.5); o.updateMatrix(); this.wall.a.setMatrixAt(w.i, o.matrix); this.wall.a.instanceMatrix.needsUpdate = true; if (w.tower) { o.position.y = w.alive ? 0 : -30; o.scale.set(1, 1, 1); o.updateMatrix(); this.wall.b.setMatrixAt(w.j, o.matrix); this.wall.b.instanceMatrix.needsUpdate = true; } }
+    wallSet(w) { const o = this.o3 || (this.o3 = new THREE.Object3D()); o.quaternion.identity(); o.position.set(w.x, w.alive ? 0 : -0.2, w.z); o.scale.set(1, w.alive ? 1 : 0.1, w.alive ? 1 : 1.5); o.updateMatrix(); this.wall.a.setMatrixAt(w.i, o.matrix); this.wall.a.instanceMatrix.needsUpdate = true; if (w.tower) { o.position.y = w.alive ? 0 : -30; o.scale.set(1, 1, 1); o.updateMatrix(); this.wall.b.setMatrixAt(w.j, o.matrix); this.wall.b.instanceMatrix.needsUpdate = true; } if (this.wall.c) { if (!w.alive) { o.position.y = -40; o.updateMatrix(); this.wall.a.setMatrixAt(w.i, o.matrix); } o.position.set(w.x, w.alive ? -30 : 0, w.z); o.scale.set(1, 1, 1); o.updateMatrix(); this.wall.c.setMatrixAt(w.i, o.matrix); this.wall.c.instanceMatrix.needsUpdate = true; } }
 
     /* ---------- effects ---------- */
     fire(x, y, z, n, s, v = 6) { for (let i = 0; i < n; i++) this.puff(x + rand(-s, s) * 0.3, y + rand(s) * 0.4, z + rand(-s, s) * 0.3, rand(-v, v), rand(v), rand(-v, v), rand(0.25, 0.6), s * 0.4, s * rand(0.8, 1.4), [2.4, 1.25, 0.42], { fire: 1, drag: 3 }); }
@@ -270,6 +286,9 @@
       else if (e.k === 'boom') { U.uFlash.value.set(e.x, 3, e.z, 2.2); this.fire(e.x, 1.6, e.z, 22, 4.6, 15); this.dust(e.x, 0.6, e.z, 34, 5.5, 15, { up: 17, t: 1.5 }); this.dust(e.x, 1, e.z, 12, 5, 4, { up: 12, t: 2.2, col: '#4a4038' }); for (let i = 0; i < 36; i++) this.puff(e.x, 0.5, e.z, rand(-16, 16), rand(6, 24), rand(-16, 16), rand(0.8, 1.9), 0.22, 0.12, i % 3 ? '#5a4634' : '#2a211a', { g: 26, drag: 0.4 }); this.decal(e.x, e.z, rand(6), 9, 9, 1); const d = Math.hypot(e.x - k.x, e.z - k.z); this.shake = Math.max(this.shake, 0.9 / (1 + d * 0.014)); }
       else if (e.k === 'mg') { if (e.n % 2 === 0) this.streak(k.x + e.s * 3, 2.1, k.z + e.c * 3, e.s, -2 / Math.max(e.d, 6), e.c, e.d, 520, 5, 0.06); if (e.n % 3 === 0) this.puff(k.x + e.s * 3.6 + e.c * 0.3, 2.1, k.z + e.c * 3.6 - e.s * 0.3, e.s * 6, 0, e.c * 6, 0.07, 0.3, 0.55, [3, 1.8, 0.6], { fire: 1 }); if (e.n % 2) this.puff(k.x + e.s * e.d, 0.4, k.z + e.c * e.d, rand(-1, 1), rand(1, 3.4), rand(-1, 1), rand(0.5, 1), 0.25, rand(0.7, 1.3), this.dustC, { wait: e.d / 520 }); }
       else if (e.k === 'pot') { U.uFlash.value.set(e.x, 2, e.z, 1.4); this.fire(e.x, 0.6, e.z, 26, 2.6, 7); this.dust(e.x, 0.6, e.z, 14, 3, 5, { col: '#3a332d', up: 7, t: 2 }); this.decal(e.x, e.z, rand(6), 7, 7, 2); const d = Math.hypot(e.x - k.x, e.z - k.z); if (d < 14) this.shake = Math.max(this.shake, 0.6); }
+      else if (e.k === 'house') { this.dust(e.x, 1.6, e.z, 34, 6, 9, { up: 8, t: 1.7, col: '#d8c7a0' }); this.debris(e.x, 3, e.z, 40); this.shake = Math.max(this.shake, 0.45); }
+      else if (e.k === 'spawn') { for (let i = 0; i < 6; i++) this.dust(e.x + rand(-13, 13), 0.4, e.z + rand(-8, 8), 5, 6, 5, { up: 5, t: 2.6 }); }
+      else if (e.k === 'crate') { U.uFlash.value.set(e.x, 3, e.z, 1.2); for (let i = 0; i < 40; i++) { const a = rand(6.283), v = rand(3, 12); this.puff(e.x, rand(0.5, 2), e.z, Math.sin(a) * v, rand(3, 13), Math.cos(a) * v, rand(0.5, 1.2), 0.3, 0.8, [2.4, 1.9, 0.5], { fire: 1, drag: 2 }); } }
       else if (e.k === 'wreck') { this.fire(e.x, 1 + e.y, e.z, 8, 2, 6); this.dust(e.x, 1 + e.y, e.z, 12, 2.4, 6); this.debris(e.x, 1 + e.y, e.z, 26); }
       else if (e.k === 'wall') { this.dust(e.x, 1.2, e.z, 14, 3.2, 8, { up: 5, t: 0.9 }); this.debris(e.x, 2, e.z, 60); for (const q of this.sim.gaps) this.wallSet(q); this.shake = Math.max(this.shake, 0.5); }
       else if (e.k === 'crash') { this.debris(e.x, 1.2, e.z, 14); this.dust(e.x, 0.6, e.z, 8, 2.4, 4); this.shake = Math.max(this.shake, 0.25); }
@@ -280,14 +299,22 @@
       else if (e.k === 'eagle') { U.uFlash.value.set(e.x, 4, e.z, 2.4); for (let i = 0; i < 110; i++) { const a = rand(6.283), v = rand(3, 24); this.puff(e.x, rand(1, 4), e.z, Math.sin(a) * v, rand(2, 26), Math.cos(a) * v, rand(0.6, 2), 0.4, rand(0.5, 1.5), i % 3 ? [0.4, 1.4, 2.8] : [2.6, 1.9, 0.5], { fire: 1, drag: 1.6 }); } this.shake = Math.max(this.shake, 0.4); }
       else if (e.k === 'mark') { this.dest.position.set(e.x, 0.1, e.z); this.destT = 1.2; }
     }
+    /* Part two: crates, fire on the ground, the burning city behind, ships that leave, dust where a new wave comes. */
+    field(dt) {
+      const S = this.sim, L = this.def.look, t = this.time;
+      S.crates.forEach((c, i) => { let m = this.boxes[i]; if (!m) { m = this.boxes[i] = new THREE.Group(); const a = new THREE.Mesh(this.crateGeo, this.plain), s = new THREE.Mesh(this.crateGeo, this.shadowM); s.renderOrder = 2; s.frustumCulled = a.frustumCulled = false; m.add(a, s); m.position.set(c.x, 0, c.z); this.dyn.add(m); this.dust(c.x, 0.5, c.z, 14, 3, 5); } m.visible = !c.taken; m.rotation.y = 0.4; m.scale.setScalar(1.15 + 0.05 * Math.sin(t * 4)); });
+      for (const b of S.burns) { const n = b.big ? 26 : 12; if (!b.seen) { b.seen = 1; this.decal(b.x, b.z, rand(6), b.r * 2.2, b.r * 2.2, 2); } if (Math.random() < dt * n) { const a = rand(6.283), q = Math.sqrt(Math.random()) * b.r; this.puff(b.x + Math.sin(a) * q, 0.3, b.z + Math.cos(a) * q, rand(-0.5, 0.5), rand(2, 5), rand(-0.5, 0.5), rand(0.5, 1), rand(0.7, 1.3), 0.4, [2.5, 1.05, 0.25], { fire: 1, drag: 0.6 }); if (Math.random() < 0.4) this.puff(b.x + Math.sin(a) * q, 1.4, b.z + Math.cos(a) * q, rand(0.4, 1.4), rand(2, 4), rand(-0.4, 0.4), rand(1.4, 2.6), 0.8, 2.8, '#4a4036', { drag: 0.5 }); } }
+      if (L.burning && Math.random() < dt * 7) { const i = (Math.random() * L.burning) | 0, x = -150 + i * 72, z = 128 + (i % 2) * 14; this.puff(x + rand(-5, 5), 9, z, rand(1, 4), rand(7, 12), rand(-1, 1), rand(5, 8), 5, rand(13, 19), i % 2 ? '#2c2427' : '#3a2e2c', { drag: 0.15 }); this.puff(x + rand(-6, 6), rand(5, 9), z - 5, 0, rand(3, 6), 0, rand(0.5, 1), rand(2.4, 4), 1, [2.6, 0.95, 0.2], { fire: 1 }); }
+      if (L.sail && this.pm.ship) { const m = this.pm.ship; m.l.forEach((p, i) => { const go = i < S.wave * 2 - (S.wave > 2 ? 1 : 0) || S.over === 'win'; if (go && p.z < 420) { p.z += dt * (5 + i); p.x += dt * (i - 2) * 1.2; } if (go || !p.up) { p.up = 1; this.prop(m.m, p); } }); }
+    }
     debris(x, y, z, n) { for (let i = 0; i < n; i++) this.puff(x + rand(-2, 2), y, z + rand(-1, 1), rand(-9, 9), rand(3, 13), rand(-9, 9), rand(0.8, 1.7), rand(0.12, 0.34), 0.1, i % 2 ? '#7a5b3a' : '#4d3824', { g: 24, drag: 0.4 }); }
     streak(x, y, z, dx, dy, dz, d, v, len, w) { if (this.tr.list.length < 118) this.tr.list.push({ x, y, z, dx, dy, dz, d, v, len, w, t: 0 }); }
 
     /* ---------- one frame ---------- */
-    update(dt) {
-      const S = this.sim, k = S.tank, n = S.n, b = this.buf; this.time += dt; this.U.uT.value = this.time; this.U.uFlash.value.w *= Math.exp(-dt * 11); this.shake *= Math.exp(-dt * 5);
-      for (let i = 0, j = 0; i < n; i++, j += 8) { b[j] = S.x[i]; b[j + 1] = S.y[i]; b[j + 2] = S.z[i]; b[j + 3] = S.h[i]; b[j + 4] = S.tilt[i]; b[j + 5] = S.ph[i]; b[j + 6] = S.amp[i]; b[j + 7] = S.pose[i]; }
-      for (const q of this.ibs) q.needsUpdate = true;
+    update(dt, inside) {
+      const S = this.sim, k = S.tank; this.time += dt; this.U.uT.value = this.time; this.U.uFlash.value.w *= Math.exp(-dt * 11); this.shake *= Math.exp(-dt * 5);
+      this.place(inside);
+      if (this.def.part) this.field(dt);
       // tank
       const t = this.tank, rough = Math.min(1, Math.abs(k.v) / 10), R = t.root; R.position.set(k.x, Math.sin(k.dist * 1.3) * 0.03 * rough, k.z); this.pit = (this.pit || 0) + ((k.recoil > 0.8 ? 0.045 * Math.cos(k.ty - k.h) : 0) - ((k.v - (this.lv || 0)) / Math.max(dt, 0.004)) * 0.0035 - (this.pit || 0)) * Math.min(1, dt * 8); this.lv = k.v;
       R.rotation.set(-this.pit + Math.sin(k.dist * 0.7) * 0.008 * rough, k.h, Math.sin(k.dist * 0.93 + 1) * 0.01 * rough, 'YXZ'); t.turret.rotation.y = k.ty - k.h; const g = Math.pow(k.recoil, 2.2); t.gun.position.z = 2.2 - g * 0.75; t.gun.rotation.x = -(k.el + 0.012);
@@ -297,15 +324,15 @@
       if (k.hp < 55 && Math.random() < dt * (k.hp < 28 ? 22 : 9)) { const s = Math.sin(k.h), c = Math.cos(k.h); this.puff(k.x - s * 2.8, 2, k.z - c * 2.8, rand(-0.6, 0.6), rand(2, 4), rand(-0.6, 0.6), rand(1.5, 3), 0.6, 2.8, '#2a2622'); if (k.hp < 28) this.fire(k.x - s * 2.8, 1.8, k.z - c * 2.8, 1, 1, 1.5); }
       // props, engines, shots
       for (const q in this.pm) for (const p of this.pm[q].l) if (p.hit && p.fall < 1.01) { this.prop(this.pm[q].m, p); if (p.fall >= 1) p.fall = 1.02; }
-      for (const q of this.arts) { q.g.visible = q.a.alive || q.a.y === 0; if (!q.a.alive) { q.g.scale.y = 0.25; continue; } q.g.rotation.y = q.a.h; q.p.rotation.x = q.a.k === 'onager' ? -1.35 + q.a.arm * 1.5 : 0; }
+      for (const q of this.arts) { q.g.visible = (q.a.alive || q.a.y === 0) && (q.a.wave || 0) <= S.wave; if (!q.a.alive) { q.g.scale.y = 0.25; continue; } q.g.rotation.y = q.a.h; q.p.rotation.x = q.a.k === 'treb' ? -2.15 + q.a.arm * 2.4 : q.a.k === 'onager' ? -1.35 + q.a.arm * 1.5 : 0; }
       const o = this.o3, up = this.v2.set(0, 0, 1), dir = this.v; o.quaternion.identity(); let m = 0;
       this.tr.list = this.tr.list.filter((s) => (s.t += dt) * s.v < s.d); for (const s of this.tr.list) { const a = s.t * s.v; o.position.set(s.x + s.dx * a, Math.max(0.1, s.y + s.dy * a), s.z + s.dz * a); o.quaternion.setFromUnitVectors(up, dir.set(s.dx, s.dy, s.dz).normalize()); o.scale.set(s.w, s.w, Math.min(s.len, a + 1)); o.updateMatrix(); this.tr.setMatrixAt(m++, o.matrix); } this.tr.count = m; this.tr.instanceMatrix.needsUpdate = true;
       m = 0; const arc = (p, h, len, w, y0) => { const a = Math.min(1, Math.max(0, p.t / p.T)), dx = p.x - p.x0, dz = p.z - p.z0; o.position.set(p.x0 + dx * a, y0 * (1 - a) + 4 * h * a * (1 - a) + 0.25, p.z0 + dz * a); o.quaternion.setFromUnitVectors(up, dir.set(dx, -y0 + 4 * h * (1 - 2 * a), dz).normalize()); o.scale.set(w, w, len); o.updateMatrix(); if (m < 458) this.jav.setMatrixAt(m++, o.matrix); };
       for (const p of S.pila) if (p.t > 0 && !p.gone) arc(p, 3.2, 2, 0.05, 1.6); let wi = 0;
-      for (const p of S.pots) { if (p.k === 'scorp') arc(p, 0.6, 2.2, 0.1, p.y0); else { const a = p.t / p.T, x = p.x0 + (p.x - p.x0) * a, z = p.z0 + (p.z - p.z0) * a, y = 3 * (1 - a) + 4 * 30 * a * (1 - a); this.puff(x, y, z, 0, 0.5, 0, 0.5, 0.9, 0.3, [2.4, 1.1, 0.3], { fire: 1 }); if (Math.random() < 0.5) this.puff(x, y, z, 0, 1, 0, 1.4, 0.5, 1.6, '#3a332d'); if (wi < 10) { const w = this.warn[wi++]; w.visible = true; w.position.set(p.x, 0.12, p.z); w.scale.setScalar(4.2 + (1 - a) * 7); } } }
+      for (const p of S.pots) { if (p.k === 'scorp') arc(p, 0.6, 2.2, 0.1, p.y0); else { const a = p.t / p.T, x = p.x0 + (p.x - p.x0) * a, z = p.z0 + (p.z - p.z0) * a, y = 3 * (1 - a) + 4 * (p.k === 'naft' ? 6 : p.k === 'treb' ? 44 : 30) * a * (1 - a); this.puff(x, y, z, 0, 0.5, 0, 0.5, 0.9, 0.3, [2.4, 1.1, 0.3], { fire: 1 }); if (Math.random() < 0.5) this.puff(x, y, z, 0, 1, 0, 1.4, 0.5, 1.6, '#3a332d'); if (wi < 10) { const w = this.warn[wi++]; w.visible = true; w.position.set(p.x, 0.12, p.z); w.scale.setScalar((p.k === 'naft' ? 2.2 : p.k === 'treb' ? 6.5 : 4.2) + (1 - a) * (p.k === 'naft' ? 3 : 7)); } } }
       for (; wi < 10; wi++) this.warn[wi].visible = false; this.jav.count = m; this.jav.instanceMatrix.needsUpdate = true;
-      const fp = this.flags.geometry.attributes; let fi = 0; for (const u of S.units) if (u.alive > 0 && u.state !== T.US.ROUT && fi < 64) { fp.position.setXYZ(fi, u.x, u.ele ? 8 : 5.5, u.z); fp.kind.setX(fi++, u.side); } if (!S.eagle.taken && fi < 64) { const i = S.eagle.i; fp.position.setXYZ(fi, S.x[i], 9, S.z[i]); fp.kind.setX(fi++, 2); } fp.position.needsUpdate = fp.kind.needsUpdate = true; this.flags.geometry.setDrawRange(0, fi); this.flags.material.uniforms.uPx.value = this.pr;
-      const eg = S.eagle, on = !eg.taken; this.beam.visible = this.beam2.visible = on; if (on) { const h = 26 + Math.sin(this.time * 2) * 2; for (const q of [this.beam, this.beam2]) { q.position.set(S.x[eg.i], 0, S.z[eg.i]); q.scale.set(1.5, h, 1.5); } }
+      const fp = this.flags.geometry.attributes; let fi = 0; for (const u of S.units) if (u.alive > 0 && u.state !== T.US.ROUT && u.state !== T.US.AWAY && fi < 96) { fp.position.setXYZ(fi, u.x, u.ele ? 8 : 5.5, u.z); fp.kind.setX(fi++, u.side); } if (!S.eagle.taken && S.st[S.eagle.i] !== ST.WAIT && fi < 97) { const i = S.eagle.i; fp.position.setXYZ(fi, S.x[i], 9, S.z[i]); fp.kind.setX(fi++, 2); } fp.position.needsUpdate = fp.kind.needsUpdate = true; this.flags.geometry.setDrawRange(0, fi); this.flags.material.uniforms.uPx.value = this.pr;
+      const eg = S.eagle, on = !eg.taken && S.st[eg.i] !== ST.WAIT; this.beam.visible = this.beam2.visible = on; if (on) { const h = 26 + Math.sin(this.time * 2) * 2; for (const q of [this.beam, this.beam2]) { q.position.set(S.x[eg.i], 0, S.z[eg.i]); q.scale.set(1.5, h, 1.5); } }
       this.destT = Math.max(0, (this.destT || 0) - dt); this.dest.visible = this.destT > 0; this.dest.scale.setScalar(1 + this.destT); this.dest.rotation.y += dt * 2;
       if (this.arrive > 0) { this.arrive -= dt * 0.75; const a = 1 - this.arrive; this.bubble.visible = this.arrive > 0; this.bubble.position.set(k.x, 1.4, k.z); this.bubble.scale.setScalar(4 + a * 9); this.bubble.material.uniforms.uK.value = Math.max(0, this.arrive) * 0.75; } else this.bubble.visible = false;
       if (this.parts.dirty) { for (const q in this.parts.A) this.parts.A[q].needsUpdate = true; this.parts.dirty = false; } for (const p of [this.gorep, this.pools]) if (p.dirty) { for (const q in p.A) p.A[q].needsUpdate = true; p.dirty = false; }

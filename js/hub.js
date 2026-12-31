@@ -60,7 +60,7 @@
   const list = (k) => { const q = store.get(k, []); return Array.isArray(q) ? q : []; }, hex = (n) => Array.from(crypto.getRandomValues(new Uint8Array(n)), (b) => b.toString(16).padStart(2, '0')).join('');
   const p2 = (n) => String(n).padStart(2, '0'), day = () => { const d = new Date(); return `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`; };
   const attempt = (f) => { try { return f(); } catch (e) { return undefined; } }, cut = (s, n) => { const x = String(s === undefined || s === null ? '' : s); return x.length > n ? x.slice(0, n - 1) + '…' : x; }; // a report without one part still helps
-  const missionOf = (def) => GAME + p2(T.BATTLES.indexOf(def) + 1);
+  const missionOf = (def) => GAME + p2((def.part === 2 ? T.BATTLES.length + T.CRUSADE.indexOf(def) : T.BATTLES.indexOf(def)) + 1); // tvr01 to tvr10 = part one, tvr11 to tvr20 = part two
 
   /* ---------- one request: text/plain, as the receiver needs it, without cookies and without the address of this page ---------- */
   async function post(body, big) {
