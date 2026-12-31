@@ -7,7 +7,7 @@
   const touch = matchMedia('(pointer:coarse)').matches, calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
   let world, sim, idx = 0, mode = 'menu', scr = '', seat = 'com', acc = 0, prev = 0, slow = 0, frames = 0, hudT = 0, stepDt = 1 / 60;
   const cam = { yaw: Math.PI, dist: 118, zoom: 0, px: 0, pz: 0, dyaw: Math.PI }, cur = { x: 0, y: 0.1 }, key = {}, mouse = { mg: false }, stick = { x: 0, y: 0, on: false };
-  let msgT = 0, msgP = 0, endT = 0, seen = {}, crowdN = 0, coach = -1, lock = null;
+  let ownN = 0, ownX = 0, ownZ = 0, msgT = 0, msgP = 0, endT = 0, seen = {}, crowdN = 0, coach = -1, lock = null;
   const num = (n) => Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, lang === 'et' ? '\u202f' : ','), year = (y) => Math.abs(y) + ' ' + (y < 0 ? X.bc : X.ad);
   const el = (t, x, c) => { const e = document.createElement(t); if (x !== undefined) e.textContent = x; if (c) e.className = c; return e; }, art = (n) => `art/${n}.webp`, POS = { p1: '100% 60%', vesuvius: '60% 32%', silarus: '50% 62%', f5: '50% 50%' }, pos = (im, n) => { im.style.objectPosition = POS[n] || ''; };
   const buzz = (p) => { if (touch && navigator.vibrate) try { navigator.vibrate(p); } catch (e) { /* not allowed here */ } };
@@ -15,7 +15,7 @@
 
   /* ---------- screens ---------- */
   function show(name) { // '' is the battle
-    scr = name; T.hub.note('screen', name || 'battle'); if (name) T.hub.end('left'); for (const e of document.querySelectorAll('.scr')) e.hidden = e.id !== name; const e = name && $(name); if (e) e.scrollTop = 0; if (name !== 'story') T.audio.mood(0); document.body.classList.toggle('in-menu', !!name);
+    scr = name; T.hub.note('screen', name || 'battle'); if (name) { T.hub.end('left'); T.audio.still(); } for (const e of document.querySelectorAll('.scr')) e.hidden = e.id !== name; const e = name && $(name); if (e) e.scrollTop = 0; if (name !== 'story') T.audio.mood(0); document.body.classList.toggle('in-menu', !!name);
   }
   function toTitle() { mode = 'menu'; $('hud').hidden = $('end').hidden = true; T.audio.pause(false); idx = nextIdx(); if (!sim || sim.def !== B[idx] || sim.t > 0) build(idx); texts(); show('title'); }
   function toList() { mode = 'menu'; $('hud').hidden = $('end').hidden = true; T.audio.pause(false); texts(); show('list'); const c = $('picks').children[idx]; if (c) c.scrollIntoView({ block: 'center' }); }
@@ -43,7 +43,7 @@
 
   /* ---------- battle life cycle ---------- */
   function build(i) {
-    idx = i; const def = B[i]; sim = new T.Sim(def, { density: touch ? 0.6 : 1, assist: $('assist').checked, seed: 5 + ((Math.random() * 1e6) | 0) });
+    idx = i; ownN = 0; const def = B[i]; sim = new T.Sim(def, { density: touch ? 0.6 : 1, assist: $('assist').checked, ff: $('ff').checked, seed: 5 + ((Math.random() * 1e6) | 0) });
     world.load(def, sim); cam.yaw = Math.PI; cam.dyaw = Math.PI; cam.dist = 118; cam.px = 0; cam.pz = 34; T.game.sim = sim;
   }
   function begin() {
@@ -51,14 +51,14 @@
     const Y = $('years'), y1 = B[idx].year, dur = calm ? 300 : 1500; Y.hidden = false; Y.classList.remove('off'); Y.textContent = year(2026);
     setTimeout(() => { // the number is on the screen before the heavy work starts
       build(idx); T.hub.begin(sim.def); texts(); setSeat('com', true); T.audio.play({ k: 'arrive' }, sim.tank); const t0 = performance.now();
-      const spin = () => { const a = Math.min(1, (performance.now() - t0) / dur), e = a * a * (3 - 2 * a), y = Math.round(2026 + (y1 - 2026) * e); Y.textContent = year(y || 1); if (a < 1) return setTimeout(spin, 30); mode = 'play'; $('hud').hidden = false; Y.classList.add('off'); setTimeout(() => (Y.hidden = true), 520); world.handle({ k: 'arrive' }); buzz([40, 60, 120]); if (coach < 0) msg(X.m.st_com, 0, 4); T.audio.play({ k: 'horn' }, sim.tank); hud(true); };
+      const spin = () => { const a = Math.min(1, (performance.now() - t0) / dur), e = a * a * (3 - 2 * a), y = Math.round(2026 + (y1 - 2026) * e); Y.textContent = year(y || 1); if (a < 1) return setTimeout(spin, 30); mode = 'play'; $('hud').hidden = false; Y.classList.add('off'); setTimeout(() => (Y.hidden = true), 520); world.handle({ k: 'arrive' }); buzz([40, 60, 120]); if (coach < 0) msg(X.m.st_com, 0, 4); if (T.audio.muted) msg(X.m.muted, 1, 6); T.audio.play({ k: 'horn' }, sim.tank); hud(true); };
       spin();
     }, 40);
   }
   function finish() {
     const win = sim.over === 'win', def = B[idx], q = sim.stats, best = won(); mode = 'end'; grab(false); if (lock) { lock.release(); lock = null; } $('hud').hidden = true; $('end').hidden = false; $('end').classList.toggle('win', win);
     $('eTitle').textContent = win ? X.won[def.id] : X.lost; $('eWhy').textContent = win ? X.wonWhy : sim.over === 'tank' ? X.whyTank : X.whyAlly;
-    const t = sim.overT | 0, rows = [[num(q.down), X.r.down], [num(q.fled), X.r.fled], [num(q.track), X.r.track], ['+' + q.best, X.r.best], [q.fired, X.r.shells], [num(q.mgFired), X.r.mg], [Math.round(sim.allies * 100) + '%', X.r.ally], [((t / 60) | 0) + ':' + String(t % 60).padStart(2, '0'), X.r.time]];
+    const t = sim.overT | 0, rows = [[num(q.down), X.r.down], [num(q.fled), X.r.fled], [num(q.track), X.r.track], ['+' + q.best, X.r.best], [q.fired, X.r.shells], [num(q.mgFired), X.r.mg], [Math.round(sim.allies * 100) + '%', X.r.ally], ...(q.own ? [[num(q.own), X.r.own]] : []), [((t / 60) | 0) + ':' + String(t % 60).padStart(2, '0'), X.r.time]];
     $('eStats').replaceChildren(...rows.map(([a, b]) => { const d = el('div'); d.append(el('dt', b), el('dd', a)); return d; }));
     if (win && !(best[def.id] > q.down)) { best[def.id] = Math.max(1, q.down); store('best', best); }
     $('eNext').hidden = !win; $('eAgain').textContent = win ? X.again : X.lost1; $('eAgain').classList.toggle('red', !win);
@@ -134,9 +134,9 @@
     }
     else k.ae = -Math.atan(2.2 / Math.max(k.ar, 20)) + Math.min(0.05, k.ar * 0.00016);
   }
-  function caught() { // Romans that the next round can reach
+  function caught(own = 0) { // Romans that the next round can reach, or the allies
     const k = sim.tank, can = k.breech === 'can', s = Math.sin(k.ty), c = Math.cos(k.ty), x = k.x + s * k.ar, z = k.z + c * k.ar; let n = 0;
-    for (let i = 0; i < sim.n; i++) { if (sim.sd[i] || ![0, 1, 2, 7].includes(sim.st[i])) continue; if (can) { const dx = sim.x[i] - k.x, dz = sim.z[i] - k.z, a = dx * s + dz * c; if (a > 3 && a < SPEC.canRange && Math.abs(dx * c - dz * s) < a * SPEC.canHalf + 0.8) n++; } else if (Math.hypot(sim.x[i] - x, sim.z[i] - z) < SPEC.blast) n++; } return n;
+    for (let i = 0; i < sim.n; i++) { if (sim.sd[i] !== own || ![0, 1, 2, 7].includes(sim.st[i])) continue; if (can) { const dx = sim.x[i] - k.x, dz = sim.z[i] - k.z, a = dx * s + dz * c; if (a > 3 && a < SPEC.canRange && Math.abs(dx * c - dz * s) < a * SPEC.canHalf + 0.8) n++; } else if (Math.hypot(sim.x[i] - x, sim.z[i] - z) < SPEC.blast) n++; } return n;
   }
 
   /* ---------- the first battle teaches the seats ---------- */
@@ -155,7 +155,7 @@
       world.handle(e); T.audio.play(e, k); const m = X.m; if (e.k === 'crush' && seat === 'drv') { splat(); if (!seen.bz || sim.t - seen.bz > 0.12) { seen.bz = sim.t; buzz(10); } }
       if (e.k === 'dry') msg(m.dry, 2, 2); else if (e.k === 'loaded') { msgP = -1; msg(m['loaded_' + e.type], -1, 1.6); buzz(25); } else if (e.k === 'beltEnd') msg(m.beltEnd, 2, 3); else if (e.k === 'beltOk') { msgP = -1; msg(m.beltOk, -1, 1.5); } else if (e.k === 'hot') msg(m.hot, 1, 2.4); else if (e.k === 'eagle') { msgP = -1; msg(m.eagle, 3, 5); $('msg').className = 'on eagle'; buzz([30, 40, 30, 40, 90]); }
       else if (e.k === 'climb' && e.n === 3) msg(m.climb, 2, 4); else if (e.k === 'hit') { buzz(35); if (e.why === 'fire') msg(m.fire, 2, 2.6); } else if (e.k === 'rout') msg(e.side ? m.routAlly : m.rout, e.side ? 1 : -1, 2.2); else if (e.k === 'rally') msg(m.rally, -1, 2.4); else if (e.k === 'wall' && e.first) msg(m.gap, -1, 4); else if (e.k === 'msg') { msg(m[e.id], 1, 4.5); T.audio.play({ k: 'horn' }, k); }
-      else if (e.k === 'testudo' && !seen.test) { seen.test = 1; msg(m.testudo, 0, 3); } else if (e.k === 'score' && e.n > 0) pop('+' + e.n, e.x, e.z);
+      else if (e.k === 'testudo' && !seen.test) { seen.test = 1; msg(m.testudo, 0, 3); } else if (e.k === 'score' && e.n > 0) pop('+' + e.n, e.x, e.z); else if (e.k === 'own') { ownN++; ownX = e.x; ownZ = e.z; }
     }
     sim.ev.length = 0;
   }
@@ -170,7 +170,7 @@
     if (r > 8) for (let i = 0; i < 2; i++) { let u = x + (R() - 0.5) * r, v = y + r * 0.3; const end = v + r * (1.5 + R() * 5); lc.lineWidth = 1 + R() * 1.8; lc.beginPath(); lc.moveTo(u, v); while (v < end) lc.lineTo(u += (R() - 0.5) * 2, v += 7); lc.stroke(); dot(u, v, lc.lineWidth * 0.95); }
   }
   function wipeLens(dt) { lens.style.opacity = seat === 'drv' && mode === 'play' ? 1 : 0; if (lensT <= 0) return; lensT -= dt; lc.globalCompositeOperation = 'destination-out'; lc.fillStyle = `rgba(0,0,0,${lensT <= 0 ? 1 : Math.min(1, dt * 0.55)})`; lc.fillRect(0, 0, 1280, 720); }
-  function pop(t, x, z) { const b = document.createElement('b'), v = world.v.set(x, 4, z).project(world.cam); if (seat === 'load') { v.x = 0; v.y = 0.2; } if (v.z > 1) return; b.textContent = t; b.style.left = clamp(v.x * 50 + 50, 8, 92) + '%'; b.style.top = clamp(50 - v.y * 50, 16, 70) + '%'; $('pop').append(b); setTimeout(() => b.remove(), 1300); }
+  function pop(t, x, z, c = '') { const b = document.createElement('b'), v = world.v.set(x, 4, z).project(world.cam); if (seat === 'load') { v.x = 0; v.y = 0.2; } if (v.z > 1) return; b.textContent = t; b.className = c; b.style.left = clamp(v.x * 50 + 50, 8, 92) + '%'; b.style.top = clamp(50 - v.y * 50 + (c ? 10 : 0), 16, 70) + '%'; $('pop').append(b); setTimeout(() => b.remove(), 1300); }
   function hud(now) {
     const k = sim.tank, q = sim.stats, set = (id, t) => { const e = $(id); if (e.textContent !== t) e.textContent = t; }, W = (id, v) => { $(id).style.transform = `scaleX(${clamp(v, 0, 1)})`; }, hide = (id, v) => { const e = $(id); if (e.hidden !== v) e.hidden = v; };
     set('nShells', num(k.he + k.can)); set('nMg', num(k.belt + k.belts)); set('nDown', num(q.down)); W('bRome', sim.rome); W('bAlly', sim.allies); W('bTank', k.hp / 100); $('bTank').closest('.bar').classList.toggle('low', k.hp < 45);
@@ -180,7 +180,7 @@
       const l = k.load; hide('lHe', !!(l || k.breech)); hide('lCan', !!(l || k.breech)); hide('lRam', !l || !!l.ram || !!l.push); hide('lGo', !k.breech); $('lHe').disabled = !k.he; $('lCan').disabled = !k.can; $('lBelt').disabled = !!k.beltT || !k.belts || k.belt >= SPEC.belt; set('lHe', `${X.bHe} ${k.he}`); set('lCan', `${X.bCan} ${k.can}`); set('lBelt', `${X.bBelt} ${k.belt}`);
     }
     if (seat === 'com') { $('tSmoke').disabled = !k.smoke || k.smokeT > 6; $('tRally').disabled = k.rallyCd > 0; set('tRally', k.rallyCd > 0 ? Math.ceil(k.rallyCd) + ' s' : X.bRally); }
-    if (seat === 'gun') { const e = !k.breech; $('tFire').classList.toggle('empty', e); set('tFire', e ? X.bLoad : X.bFire); set('rM', G.over ? X.overT : Math.round(k.ar) + ' m'); const n = e ? 0 : caught(), w = k.breech === 'can' ? X.inCan : X.inHe; set('rN', e ? X.noGun : `${n} ${n === 1 ? w.replace('Romans', 'Roman').replace('roomlast', 'roomlane') : w}`); }
+    if (seat === 'gun') { const e = !k.breech; $('tFire').classList.toggle('empty', e); set('tFire', e ? X.bLoad : X.bFire); set('rM', G.over ? X.overT : Math.round(k.ar) + ' m'); const n = e ? 0 : caught(), w = k.breech === 'can' ? X.inCan : X.inHe; const o = e || !sim.ff ? 0 : caught(1); $('range').classList.toggle('own', o > 0); set('rN', e ? X.noGun : `${n} ${n === 1 ? w.replace('Romans', 'Roman').replace('roomlast', 'roomlane') : w}${o ? `\n${o} ${X.inOwn}` : ''}`); }
     if (seat === 'gun' || seat === 'drv') $('tMg').disabled = !!(k.beltT || k.hot || !k.belt); if (now !== true) map();
   }
   function map() { // tactical map, the turret points up
@@ -194,15 +194,30 @@
 
   /* ---------- texts of all screens ---------- */
   const eagles = (w) => B.map((b) => `<svg class="${w[b.id] ? 'on' : ''}"><use href="#eg"/></svg>`).join('');
+  function settings() { // from the title and from the pause; each change counts at once, also in a battle that runs
+    const home = scr === 'title', go = home && !!(Object.keys(won()).length || store('pro'));
+    const row = (id, on, name, why, f) => { const l = el('label', undefined, 'sw'), i = el('input'), s = el('span', name); i.type = 'checkbox'; i.id = id; i.checked = on; i.onchange = () => f(i.checked); if (why) s.append(el('small', why)); l.append(i, s); return l; };
+    T.hub.page((d) => {
+      d.append(el('h2', X.set), row('setFf', $('ff').checked, X.ffT, X.ffWhy, (v) => opt('ff', v)), row('setAssist', $('assist').checked, X.assist, '', (v) => opt('assist', v)), row('setSound', !T.audio.muted, X.soundT, '', (v) => mute(!v)));
+      const f = el('div', undefined, 'foot'), b = (id, t, g) => { const e = el('button', t, 'text'); e.id = id; e.onclick = g; f.append(e); }; if (home) b('setLang', `${X.langT}: ${X.lang}`, () => { swapLang(); settings(); }); if (go) b('zeroB', X.zero.b, zero); d.append(f);
+    });
+  }
+  function opt(k, v) { $(k).checked = v; store(k, v); if (sim) sim[k] = v; T.hub.note('set', k + (v ? ' on' : ' off')); }
+  function swapLang() { lang = lang === 'et' ? 'en' : 'et'; store('lang', lang); texts(); }
+  function sound() { // the title and the pause show the same switch
+    const off = T.audio.muted; for (const i of ['muteB', 'eMute']) { const b = $(i); b.innerHTML = `<svg aria-hidden="true"><use href="#${off ? 'sx' : 'sp'}"/></svg>`; b.append(off ? X.soundOff : X.sound); b.classList.toggle('off', off); b.setAttribute('aria-pressed', !off); }
+  }
+  function mute(off) { T.audio.mute(off); store('mute', off); T.hub.note('sound', off ? 'off' : 'on'); if (!off) { T.audio.start(); if (mode === 'pause') T.audio.pause(true); else T.audio.play({ k: 'loaded' }, { x: 0, z: 0 }); } sound(); }
+  function noSound() { T.audio.renew(); mute(false); } // the player says that there is no sound: a new start of the sound, switched on
   function texts() {
     X = T.TEXT[lang]; L = lang === 'et' ? 1 : 2; document.documentElement.lang = lang; const w = won(), n = Object.keys(w).length, def = B[idx], all = n >= B.length;
     $('tEagles').innerHTML = $('liE').innerHTML = eagles(w); $('fullB').hidden = !document.fullscreenEnabled || touch;
     $('picks').replaceChildren(...B.map((b, i) => { const e = el('button', undefined, 'card' + (w[b.id] ? ' won' : '')), im = el('img'), t = el('span'); im.src = art(b.id); pos(im, b.id); im.alt = ''; im.loading = 'lazy'; t.append(el('em', `${i + 1}. ${year(b.year)}`), el('b', b.name[lang]), el('small', `${b.leader} – ${b.roman}`)); if (w[b.id]) t.append(el('small', `${X.best}: ${num(w[b.id])}`)); e.append(im, t); if (w[b.id]) e.insertAdjacentHTML('beforeend', '<svg><use href="#eg"/></svg>'); e.onclick = () => toBrief(i); return e; }));
     $('bImg').src = art(def.id); $('hoL').replaceChildren(...SEATS.map((s) => { const d = el('div'); d.insertAdjacentHTML('beforeend', T.face(s)); const p = el('p'); p.append(el('b', X.seats[s]), X.hows[s]); d.append(p); return d; }));
     $('crew').replaceChildren(...SEATS.map((s, i) => { const b = el('button'); b.id = 's_' + s; b.append(el('kbd', i + 1), el('b', X.seats[s]), el('span', '')); b.onclick = (e) => { e.currentTarget.blur(); if (mode === 'play') setSeat(s); }; return b; }));
-    const M = { tSub: all ? X.all : X.sub, start: n || store('pro') ? (all ? X.list : `${X.go}: ${B[nextIdx()].name[lang]}`) : X.first, toList: X.list, langB: X.lang, muteB: T.audio.muted ? X.soundOff : X.sound, toHow: X.how, zeroB: X.zero.b, fullB: X.full, liT: X.list, proB: X.prologue, hoT: X.how, lead: X.lead, keys: X.keys, cred: X.cred, bYear: `${idx + 1}. ${year(def.year)}`, bTitle: def.name[lang], bLead: `${def.ally[lang]} (${def.leader}) – ${X.versus} (${def.roman})`, bTask: def.task[lang], bHisT: X.history, bStory: def.story[lang], bTell: X.tell, fight: X.start, sSkip: X.skip, sNext: X.nextS, bname: `${def.name[lang]}, ${year(def.year)}`, lRome: X.romeBar, lAlly: def.ally[lang], lTank: X.tankBar, lShells: X.shells, lMg: X.mg, lDown: X.down, lRam: X.bRam, lGo: X.bGo, tFire: X.bFire, tMg: X.bMg, tSmoke: X.bSmoke, tRally: X.bRally, tZoom: X.bZoom, tNear: X.bNear, eNext: X.next, eAgain: X.again, eMenu: X.menu };
-    T.hub.draw();
-    for (const i in M) $(i).textContent = M[i]; $('assistL').lastElementChild.textContent = X.assist; for (const b of document.querySelectorAll('.back')) b.setAttribute('aria-label', X.back); $('toList').hidden = all; $('zeroB').hidden = !(n || store('pro'));
+    const M = { tSub: all ? X.all : X.sub, start: n || store('pro') ? (all ? X.list : `${X.go}: ${B[nextIdx()].name[lang]}`) : X.first, toList: X.list, langB: X.lang, toHow: X.how, setB: X.set, eSet: X.set, fullB: X.full, liT: X.list, proB: X.prologue, hoT: X.how, lead: X.lead, keys: X.keys, cred: X.cred, bYear: `${idx + 1}. ${year(def.year)}`, bTitle: def.name[lang], bLead: `${def.ally[lang]} (${def.leader}) – ${X.versus} (${def.roman})`, bTask: def.task[lang], bHisT: X.history, bStory: def.story[lang], bTell: X.tell, fight: X.start, sSkip: X.skip, sNext: X.nextS, bname: `${def.name[lang]}, ${year(def.year)}`, lRome: X.romeBar, lAlly: def.ally[lang], lTank: X.tankBar, lShells: X.shells, lMg: X.mg, lDown: X.down, lRam: X.bRam, lGo: X.bGo, tFire: X.bFire, tMg: X.bMg, tSmoke: X.bSmoke, tRally: X.bRally, tZoom: X.bZoom, tNear: X.bNear, eNext: X.next, eAgain: X.again, eMenu: X.menu };
+    T.hub.draw(); sound();
+    for (const i in M) $(i).textContent = M[i]; $('assist').nextElementSibling.textContent = X.assist; $('ff').nextElementSibling.textContent = X.ff; for (const b of document.querySelectorAll('.back')) b.setAttribute('aria-label', X.back); $('toList').hidden = all;
   }
 
   /* ---------- input ---------- */
@@ -225,10 +240,10 @@
     addEventListener('pointerup', (e) => { if (e.pointerType === 'mouse') { if (e.button === 2) mouse.mg = false; return; } lift(e); if (drag && e.pointerId === drag.id) { if (mode === 'play' && performance.now() - drag.t < 320 && Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) < 14) { const x = (e.clientX / innerWidth) * 2 - 1, y = 1 - (e.clientY / innerHeight) * 2; if (seat === 'com') mark(x, y); else if (seat === 'gun') aim(x, y); else if (seat === 'load') { cur.x = x; cur.y = y; insideClick(); } } drag = null; } });
     addEventListener('pointercancel', (e) => { lift(e); drag = null; });
     document.addEventListener('pointerlockchange', () => { const was = G.lock; G.lock = document.pointerLockElement === c; cur.x = cur.y = 0; mouse.mg = false; if (was && !G.lock && mode === 'play' && seat === 'gun') pause(true); });
-    addEventListener('contextmenu', (e) => e.preventDefault());
+    addEventListener('contextmenu', (e) => { if (e.target.tagName !== 'TEXTAREA') e.preventDefault(); }); // a text field keeps copy and paste
     addEventListener('wheel', (e) => { if (mode !== 'play') return; if (seat === 'gun') cam.zoom = e.deltaY < 0 ? 1 : 0; else cam.dist = clamp(cam.dist * (e.deltaY > 0 ? 1.1 : 0.9), 30, 170); }, { passive: true });
     addEventListener('keydown', (e) => {
-      if (e.ctrlKey || e.metaKey || e.altKey) return; if (T.hub.open) { if (e.code === 'Escape') T.hub.back(); return; } if (e.code === 'KeyM') return mute();
+      if (e.ctrlKey || e.metaKey || e.altKey) return; if (T.hub.open) { if (e.code === 'Escape') T.hub.back(); return; } if (e.code === 'KeyM') return mute(!T.audio.muted);
       if (scr === 'story') { if (e.code === 'Escape') leave(); else if (['Space', 'Enter', 'ArrowRight'].includes(e.code) && !e.repeat) { e.preventDefault(); turn(); } return; }
       if (e.code === 'KeyP' || e.code === 'Escape') { if (mode === 'play') pause(true); else if (mode === 'pause') pause(false); else if (scr && scr !== 'title') goBack(); return; }
       if (mode !== 'play') return; if (['Space', 'Tab', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault(); if (e.repeat) return; key[e.code] = true;
@@ -236,7 +251,7 @@
       if (seat === 'com') { if (e.code === 'KeyF') smoke(); if (e.code === 'KeyR') sim.rallyCall(); } else if (seat === 'load') { if (e.code === 'KeyQ') load('he'); if (e.code === 'KeyE') load('can'); if (e.code === 'KeyR') sim.newBelt(); if (e.code === 'Space') ram(); } else if (seat === 'gun') { if (e.code === 'KeyF' || e.code === 'Enter') trigger(); if (e.code === 'KeyV') cam.zoom ^= 1; if (e.code === 'KeyC') nearest(); }
       if (seat !== 'drv' && seat !== 'gun' && ['KeyW', 'KeyS'].includes(e.code) && !seen.need) { seen.need = 1; msg(X.m.needDrv, 0, 2.5); }
     });
-    addEventListener('keyup', (e) => (key[e.code] = false)); addEventListener('blur', () => { for (const k in key) key[k] = false; mouse.mg = false; }); document.addEventListener('visibilitychange', () => { if (document.hidden) pause(true); });
+    addEventListener('keyup', (e) => (key[e.code] = false)); addEventListener('blur', () => { for (const k in key) key[k] = false; mouse.mg = false; }); document.addEventListener('visibilitychange', () => { if (document.hidden) pause(true); else T.audio.wake(); });
     const hold = (id, on, off) => { const b = $(id); b.addEventListener('pointerdown', (e) => { e.preventDefault(); if (b.disabled) return; try { b.setPointerCapture(e.pointerId); } catch (q) { /* the finger is already up */ } on(); }); if (off) for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(t, off); };
     hold('tFire', trigger); hold('tMg', () => { mouse.mg = true; buzz(12); }, () => (mouse.mg = false)); hold('tSmoke', smoke); hold('tRally', () => sim.rallyCall()); hold('tZoom', () => (cam.zoom ^= 1)); hold('tNear', nearest); hold('lHe', () => load('he')); hold('lCan', () => load('can')); hold('lBelt', () => sim.newBelt()); hold('lRam', ram); hold('lGo', () => setSeat('gun'));
     // the stick stands at the bottom left, or appears under the thumb wherever it touches the field
@@ -244,12 +259,12 @@
     const grip = (e) => { sid = e.pointerId; stick.on = true; box = s.getBoundingClientRect(); mv(e); }, floatStick = (e) => { const r = s.offsetWidth / 2; s.style.left = clamp(e.clientX - r, 4, innerWidth - 2 * r) + 'px'; s.style.top = clamp(e.clientY - r, 4, innerHeight - 2 * r) + 'px'; s.style.bottom = 'auto'; grip(e); };
     s.addEventListener('pointerdown', (e) => { if (!stick.on) grip(e); }); addEventListener('pointermove', (e) => stick.on && e.pointerId === sid && mv(e)); for (const t of ['pointerup', 'pointercancel']) addEventListener(t, (e) => { if (e.pointerId !== sid) return; sid = null; stick.on = false; stick.x = stick.y = 0; kn.style.transform = ''; s.style.left = s.style.top = s.style.bottom = ''; });
 
-    const click = (id, f) => ($(id).onclick = f), mute = () => { T.audio.mute(!T.audio.muted); store('mute', T.audio.muted); $('muteB').textContent = T.audio.muted ? X.soundOff : X.sound; };
-    click('start', () => (Object.keys(won()).length >= B.length ? toList() : campaign())); click('toList', toList); click('toHow', () => show('how')); click('langB', () => { lang = lang === 'et' ? 'en' : 'et'; store('lang', lang); texts(); }); click('muteB', mute); click('zeroB', zero); click('fullB', () => { const p = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); if (p && p.catch) p.catch(() => ($('fullB').hidden = true)); });
+    const click = (id, f) => ($(id).onclick = f), swap = () => mute(!T.audio.muted);
+    click('start', () => (Object.keys(won()).length >= B.length ? toList() : campaign())); click('toList', toList); click('toHow', () => show('how')); click('langB', swapLang); click('muteB', swap); click('eMute', swap); T.hub.noSound = noSound; for (const t of ['pointerdown', 'pointerup', 'click', 'keydown']) addEventListener(t, T.audio.wake, true); addEventListener('pageshow', T.audio.wake); click('setB', settings); click('eSet', settings); click('fullB', () => { const p = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); if (p && p.catch) p.catch(() => ($('fullB').hidden = true)); });
     click('proB', () => { big(); tell(S.prologue, () => { store('pro', 1); toList(); }); }); click('bTell', () => intro(idx)); click('fight', begin); for (const b of document.querySelectorAll('.back')) b.onclick = goBack;
     click('sSkip', (e) => { e.stopPropagation(); leave(); }); $('story').addEventListener('click', () => { if (scr === 'story') turn(); });
     click('eAgain', () => (mode === 'pause' ? pause(false) : begin())); click('eMenu', toList); click('pauseB', () => pause(true)); click('eNext', () => { const i = idx; tell(S.outro[B[i].id], () => (i + 1 < B.length ? intro(i + 1) : toTitle())); });
-    $('assist').checked = !!store('assist'); $('assist').onchange = (e) => store('assist', e.target.checked); addEventListener('resize', size);
+    for (const k of ['assist', 'ff']) { $(k).checked = !!store(k); $(k).onchange = (e) => opt(k, e.target.checked); } addEventListener('resize', size);
     if (touch) { const push = () => { try { history.pushState({ tvr: 1 }, ''); } catch (e) { /* inside a frame */ } }; push(); addEventListener('popstate', () => { if (T.hub.back()) { /* the sheet is closed */ } else if (mode === 'play') pause(true); else if (mode === 'pause') pause(false); else if (scr === 'title') return history.back(); else if (mode === 'end') toList(); else goBack(); push(); }); } // the back key of the phone
   }
   function mark(x, y) { const [gx, gz] = ground(x, y, world.cam); sim.designate(gx, gz); buzz(12); msg(X.m.mark, 0, 1.4); }
@@ -259,9 +274,10 @@
   function size() { document.documentElement.style.setProperty('--z', touch ? 1 : clamp(Math.min(innerWidth / 1280, innerHeight / 760), 1, 2).toFixed(3)); vx = vy = 0; world.cam.clearViewOffset(); world.resize(innerWidth, innerHeight); }
 
   /* ---------- loop ---------- */
+  let ownT = 0; // the losses of the allies show together, not one by one
   let veil = 1; // the opening covers the field: some pictures warm up the graphics, then the work waits
   function frame(t) {
-    requestAnimationFrame(frame); const raw = (t - prev) / 1000 || 0.016, dt = Math.min(0.1, raw); prev = t; if (veil && ++veil > 9) return; T.hub.watch(raw, mode === 'play' && !document.hidden); tick(dt);
+    requestAnimationFrame(frame); const raw = (t - prev) / 1000 || 0.016, dt = Math.min(0.1, raw); prev = t; if (veil && ++veil > 9) return; T.hub.watch(raw, mode === 'play' && !document.hidden); T.audio.beat(t); tick(dt);
     if (mode === 'play') { frames++; slow += dt; if (slow > 2.5) { const a = slow / frames; if (a > 0.03 && world.pr > 0.8) { world.pr = Math.max(0.75, world.pr * 0.75); size(); } if (a > 0.034) stepDt = 1 / 30; slow = 0; frames = 0; } }
   }
   function tick(dt) {
@@ -274,7 +290,7 @@
     world.aim(k.breech === 'can' ? 'can' : 'he', !play || sim.over || seat === 'load' ? 0 : seat === 'gun' ? (k.breech ? 1 : 0.45) : seat === 'drv' ? 0.5 : 0.8, seat === 'gun' && G.over);
     const inside = play && seat === 'load'; if (inside) world.updateInside(dt); world.render(inside);
     if (msgT > 0 && (msgT -= dt) <= 0) { $('msg').className = ''; msgP = 0; }
-    if (play && (hudT += dt) > 0.09) { wipeLens(hudT); hudT = 0; hud(); teach(); crowdN = 0; for (const u of sim.units) if (u.alive) crowdN += u.alive / (1 + Math.pow(Math.hypot(u.x - k.x, u.z - k.z) / 55, 2)); }
+    if (play && (hudT += dt) > 0.09) { wipeLens(hudT); hudT = 0; hud(); teach(); if (ownN && (ownT -= 0.09) <= 0) { pop('−' + ownN, ownX, ownZ, 'own'); msg(X.m.own, 2, 2.5); ownN = 0; ownT = 0.7; } crowdN = 0; for (const u of sim.units) if (u.alive) crowdN += u.alive / (1 + Math.pow(Math.hypot(u.x - k.x, u.z - k.z) / 55, 2)); }
     T.audio.frame({ on: play, seat: play ? seat : 'com', speed: Math.abs(k.v), thr: Math.abs(sim.ctl.thr), crowd: crowdN / 320, rain: B[idx].look.weather === 'rain' && mode !== 'menu' });
     if (play) T.hub.played(dt); if (play && sim.over) T.hub.end(sim.over === 'win' ? 'won' : 'lost'); if (play && sim.over && (endT += dt) > 3.6) { endT = 0; finish(); }
   }

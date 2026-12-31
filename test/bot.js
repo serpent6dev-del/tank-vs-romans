@@ -1,12 +1,12 @@
-/* Balance check without graphics: node test/bot.js <battle id | all> [skill 0..1] [seed] [density]
+/* Balance check without graphics: node test/bot.js <battle id | all> [skill 0..1] [seed] [density] [slow] [ff = friendly fire]
    The bot plays like a person: it needs time to change seats, and it can do one job at a time.
    Skill 0 = the tank stands still and does nothing (Rome must win, as in history). */
 require('../js/battles.js');
 const T = require('../js/sim.js');
-const [, , id = 'all', skill = '0.6', seed = '7', density = '1', slow = '1'] = process.argv; // slow = how much longer than the bot a person needs for each job
+const [, , id = 'all', skill = '0.6', seed = '7', density = '1', slow = '1', ff = ''] = process.argv; // slow = how much longer than the bot a person needs for each job
 
 function play(def, skill, seed, density) {
-  const s = new T.Sim(def, { seed: +seed, density }), k = s.tank, dt = 1 / 30;
+  const s = new T.Sim(def, { seed: +seed, density, ff: ff === 'ff' }), k = s.tank, dt = 1 / 30;
   let sum = 0, busy = 0, job = 'load', plan = null, worst = 0;
   const swap = 0.5 + (1 - skill) * 0.9;
   const foes = () => s.units.filter((u) => !u.side && u.state !== T.US.ROUT && u.alive && !(u.state === T.US.HOLD && Math.abs(u.z) > 250));

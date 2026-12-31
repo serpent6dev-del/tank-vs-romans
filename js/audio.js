@@ -1,8 +1,9 @@
 /* All sound is made from noise and oscillators; there are no sound files. Starts only after a click. */
 (function (root) {
   'use strict';
-  const T = root.TVR; let c = null, out, world, filt, noise, eng, crowd, rain, last = {};
+  const T = root.TVR; let c = null, out, world, filt, noise, eng, crowd, rain, last = {}, held = false, clock = 0, since = 0, before = 0, dead = false; // held: the game itself stopped the sound
   const A = (T.audio = { muted: false });
+  let pad = null; // low chord under the story
   const now = () => c.currentTime;
   const often = (k, s) => { const t = now(); if (t - (last[k] || -9) < s) return false; last[k] = t; return true; };
   function env(g, peak, a, d, t = now()) { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(Math.max(0.0002, peak), t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + a + d); }
@@ -13,7 +14,7 @@
   function loop(type, f, q) { const s = c.createBufferSource(), b = c.createBiquadFilter(), g = c.createGain(); s.buffer = noise; s.loop = true; b.type = type; b.frequency.value = f; b.Q.value = q; g.gain.value = 0; s.connect(b).connect(g).connect(world); s.start(); return { b, g }; }
 
   A.start = function () {
-    if (c) { c.resume(); return; }
+    held = false; if (c) return A.wake();
     try { c = new (root.AudioContext || root.webkitAudioContext)(); } catch (e) { return; }
     const comp = c.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 5; out = c.createGain(); out.gain.value = A.muted ? 0 : 0.8; out.connect(comp).connect(c.destination);
     filt = c.createBiquadFilter(); filt.type = 'lowpass'; filt.frequency.value = 18000; filt.connect(out); world = c.createGain(); world.connect(filt);
@@ -21,8 +22,15 @@
     const g = c.createGain(), f = c.createBiquadFilter(), a = c.createOscillator(), b = c.createOscillator(); a.type = 'sawtooth'; b.type = 'square'; f.type = 'lowpass'; f.frequency.value = 220; g.gain.value = 0; a.connect(f); b.connect(f); f.connect(g).connect(world); a.start(); b.start(); eng = { a, b, f, g };
     crowd = loop('bandpass', 520, 0.7); rain = loop('highpass', 3200, 0.3);
   };
+  /* A phone can stop the sound: a call, another app, a new headset, a locked screen. Each tap brings it back. A sound device that stands still gets a new start. */
+  A.renew = function () { const h = held, o = c; c = pad = null; last = {}; dead = false; since = 0; if (o) try { o.close().catch(() => {}); } catch (e) { /* it is closed */ } A.start(); if (h) A.pause(true); };
+  A.wake = function () { if (!c || held) return; if (dead || c.state === 'closed') return A.renew(); if (c.state !== 'running') { const p = c.resume(); if (p) p.catch(() => {}); } };
+  A.beat = function (t) { // once per picture, t in milliseconds
+    const gap = t - before > 500; before = t; if (!c || held || gap || c.state !== 'running' || c.currentTime !== clock) { if (c) clock = c.currentTime; since = t; if (!gap) dead = false; } else if (t - since > 2500) dead = true;
+  };
+  A.still = () => { if (c) for (const l of [eng, crowd, rain]) l.g.gain.setTargetAtTime(0, now(), 0.1); }; // the engine and the crowd stay in the battle
+  A.state = () => ({ on: !A.muted, state: c ? (dead ? 'dead' : c.state) : 'none', held, rate: c ? c.sampleRate : 0 });
   A.mute = (m) => { A.muted = m; if (c) out.gain.setTargetAtTime(m ? 0 : 0.8, now(), 0.05); };
-  let pad = null; // low chord under the story
   A.mood = function (on) {
     if (!c) return; const t = now(); if (on && !pad) { const g = c.createGain(), f = c.createBiquadFilter(); g.gain.value = 0.0001; f.type = 'lowpass'; f.frequency.value = 420; f.connect(g).connect(out); const os = [55, 82.4, 110.3, 164.6, 220.8].map((h, i) => { const o = c.createOscillator(), v = c.createGain(), w = c.createOscillator(), d = c.createGain(); o.type = i % 2 ? 'triangle' : 'sawtooth'; o.frequency.value = h; v.gain.value = 0.16 / (1 + i * 0.5); w.frequency.value = 0.05 + i * 0.031; d.gain.value = 0.08 / (1 + i * 0.5); w.connect(d).connect(v.gain); o.connect(v).connect(f); o.start(); w.start(); return [o, w]; }); g.gain.setTargetAtTime(0.42, t, 1.4); pad = { g, os }; }
     else if (!on && pad) { const p = pad; pad = null; p.g.gain.cancelScheduledValues(t); p.g.gain.setTargetAtTime(0.0001, t, 0.5); for (const q of p.os) for (const o of q) o.stop(t + 3); }
@@ -30,7 +38,7 @@
   A.clip = function (data, rate, v) { // a made sound; the answer stops it over the given seconds
     if (!c) return () => {}; const b = c.createBuffer(1, data.length, rate), s = c.createBufferSource(), g = c.createGain(); b.getChannelData(0).set(data); s.buffer = b; g.gain.value = v; s.connect(g).connect(out); s.start(); return (sec) => { try { g.gain.setTargetAtTime(0.0001, now(), Math.max(0.01, sec / 4)); s.stop(now() + sec); } catch (e) { /* it is over */ } };
   };
-  A.pause = (p) => { if (c) p ? c.suspend() : c.resume(); };
+  A.pause = (p) => { held = !!p; if (!c) return; if (p) { const q = c.suspend(); if (q) q.catch(() => {}); } else A.wake(); };
   /* seat: the steel around the crew takes the high notes away */
   A.frame = function (o) {
     if (!c) return; const t = now(), s = (p, v, k = 0.12) => p.setTargetAtTime(v, t, k);

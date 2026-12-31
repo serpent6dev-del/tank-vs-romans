@@ -33,6 +33,7 @@
       this.seed = this.seed0 = opt.seed || 7; // seed runs on, seed0 stays for a report
       this.density = opt.density || 1;
       this.assist = !!opt.assist;
+      this.ff = !!opt.ff; // friendly fire: the gun and the MG3 hit the allies in the same way as the Romans. Without it they never hit an ally
       this.t = 0; this.ev = []; this.over = null; this.tick = 0;
       this.stats = { down: 0, shell: 0, mg: 0, track: 0, other: 0, best: 0, fired: 0, mgFired: 0, own: 0, fled: 0 }; this.dmg = {};
       this.ctl = { thr: 0, steer: 0, mg: false };
@@ -167,7 +168,7 @@
         if (u.m <= 0) this.rout(u);
       }
       if (this.eagle.i === i) this.takeEagle();
-      if (u.side) { if (why === 'shell') this.stats.own++; } else {
+      if (u.side) { if (why === 'shell' || why === 'mg') { this.stats.own++; this.ev.push({ k: 'own', x: this.x[i], z: this.z[i] }); } } else {
         this.stats.down++; this.stats[why === 'shell' || why === 'mg' || why === 'track' ? why : 'other']++;
       }
       return true;
@@ -208,7 +209,7 @@
       const s = Math.sin(k.ty), c = Math.cos(k.ty), mx = k.x + s * 6.6, mz = k.z + c * 6.6;
       this.ev.push({ k: 'gun', type, x: mx, z: mz, s, c });
       const along = Math.cos(k.ty - k.h); k.v -= along * 0.9;
-      this.near(mx, mz, 5, (i, d) => { if (!this.sd[i]) this.hurt(i, 20, 'shell', s * 7, 4, c * 7); }); // muzzle blast
+      this.near(mx, mz, 5, (i, d) => { if (!this.sd[i] || this.ff) this.hurt(i, 20, 'shell', s * 7, 4, c * 7); }); // muzzle blast
       if (type === 'he') {
         const R = clamp(k.ar, 12, 420); this.shells.push({ x: k.x + s * R, z: k.z + c * R, x0: mx, z0: mz, t: 0, T: Math.max(0.03, (R - 6) / 460) });
       } else this.canister(s, c);
@@ -216,28 +217,28 @@
     }
     canister(s, c) {
       const k = this.tank, hit = [], bins = new Float32Array(17), R = SPEC.canRange, H = SPEC.canHalf;
-      this.near(k.x + (s * R) / 2, k.z + (c * R) / 2, R / 2 + 4, (i) => { // over a thousand tungsten balls: a narrow cone that reaches far. The allies lie down in time
+      this.near(k.x + (s * R) / 2, k.z + (c * R) / 2, R / 2 + 4, (i) => { // over a thousand tungsten balls: a narrow cone that reaches far. Without friendly fire the allies lie down in time
         const dx = this.x[i] - k.x, dz = this.z[i] - k.z, d = Math.hypot(dx, dz), a = wrap(Math.atan2(dx, dz) - k.ty), w = H + 0.8 / Math.max(d, 4);
-        if (!this.sd[i] && d > 3 && d < R && Math.abs(a) < w) hit.push([d, i, a / w]);
+        if ((!this.sd[i] || this.ff) && d > 3 && d < R && Math.abs(a) < w) hit.push([d, i, a / w]);
       });
       hit.sort((a, b) => a[0] - b[0]); let n = 0;
       for (const [d, i, a] of hit) {
         const b = Math.round((a + 1) * 8), p = Math.exp(-bins[b] * 0.3) * (1 - (d / R) * 0.42); bins[b]++;
-        if (this.rnd() < p && this.hurt(i, 22, 'shell', s * (5 + this.rnd() * 6), 1.5 + this.rnd() * 3, c * (5 + this.rnd() * 6)) ) n++;
+        if (this.rnd() < p && this.hurt(i, 22, 'shell', s * (5 + this.rnd() * 6), 1.5 + this.rnd() * 3, c * (5 + this.rnd() * 6)) && !this.sd[i]) n++;
       }
       this.breakThings(k.x + s * 14, k.z + c * 14, 6, false);
       this.stats.best = Math.max(this.stats.best, n); const m = hit.length ? hit[hit.length >> 1][0] : 60; this.ev.push({ k: 'score', n, x: k.x + s * m, z: k.z + c * m });
     }
     blast(x, z) {
-      const R = SPEC.blast; let n = 0;
+      const R = SPEC.blast; let n = 0, all = 0;
       const u0 = new Set();
       this.near(x, z, R, (i, d, dx, dz) => {
-        if (this.rnd() > (1 - (d - 3) / (R - 3)) * (1 / (1 + (n / 42) * (n / 42))) * (this.sd[i] ? 0.22 : 1)) return;
+        if (this.sd[i] && !this.ff) return; if (this.rnd() > (1 - (d - 3) / (R - 3)) * (1 / (1 + (all / 42) * (all / 42)))) return;
         const f = (10 - d) * (0.7 + this.rnd() * 0.6), q = 1 / (d + 0.4);
-        if (this.hurt(i, 34, 'shell', dx * q * f, 4 + this.rnd() * 7, dz * q * f) && !this.sd[i]) n++;
+        if (this.hurt(i, 34, 'shell', dx * q * f, 4 + this.rnd() * 7, dz * q * f)) { all++; if (!this.sd[i]) n++; }
         u0.add(this.un[i]);
       });
-      for (const id of u0) { const u = this.units[id]; if (!u.side && u.state !== ROUT) { u.m -= 2; if (u.m <= 0) this.rout(u); } }
+      for (const id of u0) { const u = this.units[id]; if (u.state !== ROUT) { u.m -= 2; if (u.m <= 0) this.rout(u); } }
       this.breakThings(x, z, 7, true);
       this.stats.best = Math.max(this.stats.best, n);
       this.ev.push({ k: 'boom', x, z }); this.ev.push({ k: 'score', n, x, z });
@@ -382,7 +383,7 @@
         const px = k.x + s * d, pz = k.z + c * d, q = this.cell(px, pz); if (q === last) continue; last = q;
         for (let m = this.head[q]; m >= 0;) {
           const nx = this.next[m];
-          if (!this.sd[m]) {
+          if (!this.sd[m] || this.ff) {
             const dx = this.x[m] - k.x, dz = this.z[m] - k.z, off = Math.abs(dx * c - dz * s);
             if (off < (this.kd[m] === ELE ? 1.3 : this.kd[m] === CAV ? 0.6 : 0.27)) {
               const u = this.units[this.un[m]]; u.mg += 1; end = d;
