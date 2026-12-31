@@ -258,5 +258,5 @@
     return { scene, racks, held, hands, block, belt: beltM };
   }
 
-  T.models = { Geo, man, rider, elephant, camo, treads, tank, PROPS, palisade, tower, onager, scorpion, interior, eagle, bearer, rgb, shade };
+  T.models = { Geo, shield, man, rider, elephant, camo, treads, tank, PROPS, palisade, tower, onager, scorpion, interior, eagle, bearer, rgb, shade };
 })(window);

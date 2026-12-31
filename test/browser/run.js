@@ -1,4 +1,4 @@
-// Tests in a headless browser: CHROME=<chrome-headless-shell> node test/browser/run.js <uiflow|uitouch|uihub|uizero|uisound|uiset|mid2|long> <battle 0-9> <width> <height> [touch]
+// Tests in a headless browser: CHROME=<chrome-headless-shell> node test/browser/run.js <uiflow|uitouch|uihub|uizero|uisound|uiset|uitwo|mid2|long|two> <battle 0-9, part two 10-19> <width> <height> [touch]
 // Needs playwright-core (NODE_PATH). OUT = folder for the pictures, LOC = locale.
 const { chromium } = require('playwright-core'), http = require('http'), fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '../..'), [, , sc = 'menu', b = '0', w = '1280', h = '720', touch] = process.argv;
@@ -17,7 +17,7 @@ const seen = [];
   const run = (sec, f = '') => p.evaluate(([sec, f]) => { const G = TVR.game, fn = new Function('G', 'S', 't', f); for (let t = 0; t < sec; t += 1 / 30) { fn(G, G.sim, t); G.sim.step(1 / 30); if (G.sim.ev.length > 400) G.sim.ev.splice(0, 200); } }, [sec, f]);
   await p.evaluate(() => { try { for (const k of ['pro', 'coach']) if (!window.__keep) localStorage.setItem('tvr.' + k, '1'); } catch (e) {} });
   if (sc === 'menu') await shot(0); else if (sc.startsWith('ui')) await require('./sc_' + sc + '.js')({ p, shot, run, got, ctx });
-  else { await p.evaluate((i) => { TVR.game.toBrief(i); document.getElementById('fight').click(); }, +b); await p.waitForFunction(() => TVR.game.mode === 'play', null, { timeout: 20000 }); await p.waitForTimeout(sc === 'arrive' ? 100 : 900); await require('./sc_' + sc + '.js')({ p, shot, run }); }
+  else { await p.evaluate((i) => { if (i > 9) { TVR.game.choose(2); i -= 10; } TVR.game.toBrief(i); document.getElementById('fight').click(); }, +b); await p.waitForFunction(() => TVR.game.mode === 'play', null, { timeout: 20000 }); await p.waitForTimeout(sc === 'arrive' ? 100 : 900); await require('./sc_' + sc + '.js')({ p, shot, run }); }
   const info = await p.evaluate(() => { const g = document.getElementById('c').getContext('webgl2'), e = g && g.getExtension('WEBGL_debug_renderer_info'); return (e ? g.getParameter(e.UNMASKED_RENDERER_WEBGL) : '?') + ' tris=' + TVR.game.world.r.info.render.triangles + ' overflowX=' + (document.documentElement.scrollWidth > innerWidth); });
   console.log(sc, b, info, log.length ? '\n' + [...new Set(log)].slice(0, 8).join('\n') : 'no errors'); await br.close(); srv.close();
 })().catch((e) => { console.log('FAIL', e.message, seen.join('\n')); process.exit(1); });

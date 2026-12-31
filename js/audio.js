@@ -53,6 +53,11 @@
       case 'mg': if (often('mg', 0.03)) { burst('bandpass', 2300, 700, 0.8, 0.42, 0.001, 0.05); tone('square', 190, 70, 0.14, 0.001, 0.04); } break;
       case 'pot': burst('lowpass', 1500, 90, 0.8, 0.8 * v, 0.01, 1.2); break;
       case 'onager': tone('triangle', 160, 60, 0.3 * v, 0.004, 0.25); break;
+      case 'arrows': if (often('ar', 0.3)) { burst('highpass', 5200, 2400, 0.6, 0.17 * v, 0.14, 0.5, world); for (let i = 0; i < 4; i++) burst('bandpass', 1500, 600, 5, 0.12 * v, 0.001, 0.05, world, 0.5 + Math.random() * 0.4); } break;
+      case 'throw': if (often('th', 0.2)) burst('bandpass', 700, 1900, 1.4, 0.2 * v, 0.1, 0.3, world); break;
+      case 'house': burst('lowpass', 1500, 70, 0.8, 1.1 * v, 0.006, 1.1); burst('bandpass', 900, 200, 1.4, 0.6 * v, 0.02, 0.7, world, 0.12); for (let i = 0; i < 5; i++) burst('lowpass', 700, 120, 2, 0.4 * v, 0.002, 0.14, world, 0.3 + i * 0.13); break;
+      case 'crate': [660, 880, 1320].forEach((f, i) => tone('sine', f, f, 0.14, 0.006, 0.2, out, i * 0.08)); burst('bandpass', 2200, 900, 5, 0.4, 0.001, 0.12, out); break;
+      case 'hero': if (e.out) [330, 440].forEach((f, i) => tone('triangle', f, f, 0.14, 0.02, 0.6, out, i * 0.2)); else { tone('sine', 74, 70, 0.6, 0.02, 2.4, out); tone('sawtooth', 147, 139, 0.08, 0.1, 1.6, out, 0.1); tone('sine', 1046, 1040, 0.05, 0.02, 2, out); } break;
       case 'bolt': burst('bandpass', 1500, 500, 4, 0.3 * v, 0.002, 0.12); break;
       case 'hit': if (often('hit', 0.12)) { tone('square', 330, 120, 0.2, 0.001, 0.14, out); burst('bandpass', 1700, 700, 5, 0.4, 0.001, 0.12, out); } break;
       case 'crush': if (often('cr', 0.05)) { burst('bandpass', 900, 260, 2, 0.3, 0.002, 0.09); burst('bandpass', 3400, 1800, 5, 0.12, 0.001, 0.07); burst('lowpass', 850, 130, 3, 0.55, 0.006, 0.13); } break;
