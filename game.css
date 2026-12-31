@@ -20,7 +20,7 @@ h1,h2,h3,p,dl,dd{margin:0}svg{fill:currentColor}
 /* ---------- battle ---------- */
 #hud{position:fixed;inset:0;pointer-events:none}#hud button{pointer-events:auto}
 #top{position:absolute;inset:0 0 auto;display:flex;justify-content:space-between;align-items:flex-start;gap:14px;padding:var(--t) calc(var(--r) + 50px) 34px var(--l);background:linear-gradient(rgba(20,10,6,.55),transparent)}
-#names{width:min(270px,46vw)}#names strong{font:700 21px/1 var(--cond);display:block;margin-bottom:6px;text-shadow:0 1px 4px rgba(0,0,0,.7)}
+#names{width:min(270px,46vw)}#names strong{font:700 21px/1 var(--cond);display:block;white-space:nowrap;margin-bottom:6px;text-shadow:0 1px 4px rgba(0,0,0,.7)}
 .bar{display:grid;gap:3px;margin-bottom:5px;font:600 15px/1 var(--cond);text-shadow:0 1px 3px rgba(0,0,0,.85)}
 .bar i{display:block;height:7px;background:rgba(15,8,5,.6)}.bar em{display:block;height:100%;width:100%;transform-origin:0 0}
 .rome em{background:var(--red)}.ally em{background:#5aa7d8}.tank em{background:var(--ok)}.tank.low em{background:var(--bronze)}
